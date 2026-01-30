@@ -1,0 +1,11 @@
+﻿src/components/topics/ChallengeTab.tsx(1,8): error TS6133: 'React' is declared but its value is never read.
+src/components/topics/ExamplesTab.tsx(1,1): error TS6192: All imports in import declaration are unused.
+src/components/topics/ExamplesTab.tsx(2,29): error TS6133: 'CardDescription' is declared but its value is never read.
+src/components/topics/InterviewTab.tsx(1,1): error TS6133: 'React' is declared but its value is never read.
+src/components/topics/LearnTab.tsx(1,1): error TS6133: 'React' is declared but its value is never read.
+src/components/topics/QuizTab.tsx(1,8): error TS6133: 'React' is declared but its value is never read.
+src/lib/judge0.ts(1,15): error TS6196: 'Judge0Submission' is declared but never used.
+src/lib/utils.ts(65,18): error TS2503: Cannot find namespace 'NodeJS'.
+src/pages/CompilerPractice.tsx(1,8): error TS6133: 'React' is declared but its value is never read.
+src/pages/InterviewResources.tsx(1,1): error TS6133: 'React' is declared but its value is never read.
+src/pages/YouTubeRecommendations.tsx(1,1): error TS6133: 'React' is declared but its value is never read.

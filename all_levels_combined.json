@@ -1,0 +1,1415 @@
+[
+    {
+        "topic": {
+            "id": 8,
+            "slug": "array-essentials",
+            "title": "Array Essentials",
+            "description": "Learn to create, access, and modify arrays using basic methods and slice/splice",
+            "level": 2,
+            "difficulty": "Easy",
+            "category": "Arrays & Strings",
+            "order_index": 8,
+            "prerequisite_topic_id": 7
+        },
+        "learn": {
+            "definition": "Arrays are ordered, index-based collections of data. You can store any data type in a JS array. Basic operations include creation, accessing elements by index, and modifying them. Core methods like push/pop handle the end of the array, while shift/unshift handle the start.",
+            "syntax": "// Creation\nconst arr = [1, 2, 3];\nconst arr2 = new Array(5); // [empty x 5]\n\n// Access / Modify\nconsole.log(arr[0]); // 1\narr[1] = 20;\n\n// Basic Methods\narr.push(4); // Add to end\narr.pop();    // Remove from end\narr.unshift(0); // Add to start\narr.shift();   // Remove from start\n\n// Slice vs Splice\nconst sliced = arr.slice(1, 2); // New array, doesn't change original\narr.splice(1, 1, 'new'); // Changes original: (start, deleteCount, items...)",
+            "keyPoints": [
+                "Arrays are zero-indexed objects",
+                "push/pop are faster than shift/unshift (no re-indexing needed)",
+                "slice() returns a shallow copy",
+                "splice() is for adding/removing/replacing anywhere in the array",
+                "length property dynamically updates"
+            ]
+        },
+        "examples": [
+            {
+                "title": "Slice vs Splice",
+                "code": "const fruits = ['Apple', 'Banana', 'Cherry', 'Date'];\n\n// slice(start, end) -> returns new array\nconst berries = fruits.slice(1, 3); \nconsole.log(berries); // ['Banana', 'Cherry']\n\n// splice(start, deleteCount, item1, item2) -> modifies original\nfruits.splice(1, 2, 'Blueberry');\nconsole.log(fruits); // ['Apple', 'Blueberry', 'Date']",
+                "explanation": "Notice how fruits still exists after slice, but is modified after splice.",
+                "difficulty": "Medium"
+            }
+        ],
+        "quiz": [
+            {
+                "id": "q1",
+                "question": "Which method modifies the original array?",
+                "type": "multiple-choice",
+                "options": [
+                    "slice",
+                    "splice",
+                    "concat",
+                    "filter"
+                ],
+                "correctAnswer": "splice",
+                "explanation": "splice is a destructive method that modifies the array it is called on."
+            }
+        ],
+        "challenge": {
+            "title": "The Queue Simulator",
+            "description": "Implement a simple queue using an array. Create functions to enqueue (add to back) and dequeue (remove from front).",
+            "starterCode": "function simulateQueue() {\n  const queue = [];\n  \n  function enqueue(item) {\n    // code here\n  }\n  \n  function dequeue() {\n    // code here\n  }\n  \n  return { enqueue, dequeue, queue };\n}",
+            "testCases": [
+                {
+                    "input": "q = simulateQueue(); q.enqueue(1); q.enqueue(2); q.dequeue(); q.queue[0]",
+                    "expectedOutput": "2"
+                }
+            ],
+            "hints": [
+                "Use push for enqueue and shift for dequeue."
+            ]
+        },
+        "interviewQA": [
+            {
+                "question": "What is the difference between slice and splice?",
+                "answer": "slice() returns a portion of the array as a new array without modifying the original. It takes (start, end) indices. splice() modifies the original array by adding or removing elements. It takes (start, deleteCount, items_to_add)."
+            }
+        ]
+    },
+    {
+        "topic": {
+            "id": 9,
+            "slug": "array-iteration-logic",
+            "title": "Array Iteration & Logic",
+            "titleLong": "Array Iteration: map, filter, reduce & more",
+            "description": "Master functional programming patterns for processing array data",
+            "level": 2,
+            "difficulty": "Medium",
+            "category": "Arrays & Strings",
+            "order_index": 9,
+            "prerequisite_topic_id": 8
+        },
+        "learn": {
+            "definition": "Iteration methods provide a powerful way to transform, filter, and summarize data without traditional loops. Methods like map, filter, and reduce are the backbone of modern JavaScript development.",
+            "syntax": "const nums = [1, 2, 3, 4];\n\n// Transform\nconst doubled = nums.map(x => x * 2); // [2, 4, 6, 8]\n\n// Filter\nconst evens = nums.filter(x => x % 2 === 0); // [2, 4]\n\n// Summarize\nconst total = nums.reduce((acc, val) => acc + val, 0); // 10\n\n// Logic Checks\nconst hasThree = nums.some(x => x === 3); // true\nconst allPositive = nums.every(x => x > 0); // true\nconst found = nums.find(x => x > 2); // 3",
+            "keyPoints": [
+                "map always returns an array of the same length",
+                "filter returns a new array with zero or more items",
+                "reduce can return any data type (number, object, etc.)",
+                "forEach is for side effects (like logging), it returns undefined",
+                "find returns the first match, some/every return boolean"
+            ]
+        },
+        "examples": [
+            {
+                "title": "The Power of Reduce",
+                "code": "const orders = [\n { id: 1, amount: 10 },\n { id: 2, amount: 20 },\n { id: 3, amount: 15 }\n];\n\nconst totalRevenue = orders.reduce((sum, order) => sum + order.amount, 0);\nconsole.log(totalRevenue); // 45",
+                "explanation": "Reduce collapses an array into a single value, making it extremely versatile for calculations.",
+                "difficulty": "Hard"
+            }
+        ],
+        "quiz": [
+            {
+                "id": "q1",
+                "question": "Which method would you use to get a new array where all items are squared?",
+                "type": "multiple-choice",
+                "options": [
+                    "forEach",
+                    "filter",
+                    "map",
+                    "reduce"
+                ],
+                "correctAnswer": "map",
+                "explanation": "map() is specifically designed for transforming elements into a new array."
+            }
+        ],
+        "challenge": {
+            "title": "Data Cleaner",
+            "description": "Given an array of users, filter only the active users and return an array of their names.",
+            "starterCode": "const users = [\n { name: 'Alice', active: true },\n { name: 'Bob', active: false },\n { name: 'Charlie', active: true }\n];\n\nfunction getActiveNames(users) {\n  // your code here\n}",
+            "testCases": [
+                {
+                    "input": "getActiveNames(users)",
+                    "expectedOutput": "['Alice', 'Charlie']"
+                }
+            ],
+            "hints": [
+                "Chain .filter() and .map() together."
+            ]
+        },
+        "interviewQA": [
+            {
+                "question": "What is the difference between map and forEach?",
+                "answer": "map() returns a new array with the results of calling the function on every element. forEach() does not return anything (it returns undefined) and is used for side effects."
+            }
+        ]
+    },
+    {
+        "topic": {
+            "id": 10,
+            "slug": "sorting-string-mastery",
+            "title": "Sorting & String Mastery",
+            "description": "Learn to sort arrays and handle strings with advanced methods",
+            "level": 2,
+            "difficulty": "Medium",
+            "category": "Arrays & Strings",
+            "order_index": 10,
+            "prerequisite_topic_id": 9
+        },
+        "learn": {
+            "definition": "Sorting allows ordering data correctly, while string methods let you clean, search, and split text into arrays. Understanding the connection between strings and arrays (via split/join) is crucial.",
+            "syntax": "// Sorting\n[10, 5, 20].sort(); // [10, 20, 5] (Oops! Sorted as strings)\n[10, 5, 20].sort((a, b) => a - b); // [5, 10, 20] (Numeric sort)\n\n// String Methods\nconst str = \"  Hello World  \";\nstr.trim(); // \"Hello World\"\nstr.split(\" \"); // [\"Hello\", \"World\"]\nstr.includes(\"Hello\"); // true\nstr.toLowerCase(); // \"hello world\"",
+            "keyPoints": [
+                "sort() modifies the original array",
+                "Default sort() is lexicographical (string-based)",
+                "Strings are indexed like arrays but are immutable",
+                "split() turns string to array; join() turns array to string",
+                "reverse() also modifies the original array"
+            ]
+        },
+        "examples": [
+            {
+                "title": "Custom Object Sorting",
+                "code": "const products = [\n { name: 'Laptop', price: 1000 },\n { name: 'Mouse', price: 50 },\n { name: 'Keyboard', price: 150 }\n];\n\nproducts.sort((a, b) => a.price - b.price);\nconsole.log(products[0].name); // 'Mouse'",
+                "explanation": "We use a comparison function (a, b) => a.price - b.price to sort by a numeric property.",
+                "difficulty": "Hard"
+            }
+        ],
+        "quiz": [
+            {
+                "id": "q1",
+                "question": "What is the output of 'Hello'.split('').reverse().join('')?",
+                "type": "multiple-choice",
+                "options": [
+                    "Hello",
+                    "olleH",
+                    "['H','e','l','l','o']",
+                    "Error"
+                ],
+                "correctAnswer": "olleH",
+                "explanation": "This is the standard pattern for reversing a string in JavaScript."
+            }
+        ],
+        "challenge": {
+            "title": "The Price Sorter",
+            "description": "Take an array of numeric strings, convert them to numbers, and sort them in descending order.",
+            "starterCode": "function sortPrices(prices) {\n  // your code here\n}",
+            "testCases": [
+                {
+                    "input": "sortPrices(['10', '5', '100'])",
+                    "expectedOutput": "[100, 10, 5]"
+                }
+            ],
+            "hints": [
+                "Use .map(Number) followed by .sort((a, b) => b - a)"
+            ]
+        },
+        "interviewQA": [
+            {
+                "question": "How do you correctly sort numbers in JavaScript?",
+                "answer": "You must provide a compare function to `.sort()`, like `(a, b) => a - b`. Without it, JavaScript converts numbers to strings and sorts them alphabetically (so '100' comes before '25')."
+            }
+        ]
+    },
+    {
+        "topic": {
+            "id": 11,
+            "slug": "destructuring-interview-problems",
+            "title": "Destructuring & Interview Problems",
+            "description": "Master clean syntax and solve common string/array questions",
+            "level": 2,
+            "difficulty": "Hard",
+            "category": "Arrays & Strings",
+            "order_index": 11,
+            "prerequisite_topic_id": 10
+        },
+        "learn": {
+            "definition": "Destructuring is a shorthand for extracting values from arrays and objects. Interview problems often focus on palindromes, counting occurrences, and reversing strings using efficient logic.",
+            "syntax": "// Array Destructuring\nconst [first, second] = [10, 20];\n\n// Object Destructuring\nconst user = { name: 'John', age: 30 };\nconst { name, age } = user;\n\n// Palindrome Check pattern\nfunction isPalindrome(s) {\n  const clean = s.replace(/[^a-z0-9]/gi, '').toLowerCase();\n  return clean === clean.split('').reverse().join('');\n}",
+            "keyPoints": [
+                "Destructuring makes code much cleaner and more readable",
+                "You can set default values while destructuring",
+                "Character counting usually uses an object as a 'map'",
+                "Two-pointer approach is more efficient for palindromes than reverse()",
+                "Spread and rest (...) are often used alongside destructuring"
+            ]
+        },
+        "examples": [
+            {
+                "title": "Frequency Counter",
+                "code": "function countChars(str) {\n  const count = {};\n  for (let char of str) {\n    count[char] = (count[char] || 0) + 1;\n  }\n  return count;\n}\n\nconsole.log(countChars('apple')); // { a: 1, p: 2, l: 1, e: 1 }",
+                "explanation": "This pattern is vital for many algorithmic interview questions.",
+                "difficulty": "Hard"
+            }
+        ],
+        "quiz": [
+            {
+                "id": "q1",
+                "question": "How do you rename a variable during object destructuring?",
+                "type": "multiple-choice",
+                "options": [
+                    "{ name as userName }",
+                    "{ name: userName }",
+                    "{ name -> userName }",
+                    "{ name = userName }"
+                ],
+                "correctAnswer": "{ name: userName }",
+                "explanation": "The colon syntax `{ original: newName }` is used for aliasing in destructuring."
+            }
+        ],
+        "challenge": {
+            "title": "Advanced Palindrome",
+            "description": "Write a function that returns true only if a string is a palindrome, ignoring case and special characters.",
+            "starterCode": "function advancedPalindrome(str) {\n  // your code here\n}",
+            "testCases": [
+                {
+                    "input": "advancedPalindrome('Race Car')",
+                    "expectedOutput": "true"
+                }
+            ],
+            "hints": [
+                "Use regex to clean the string, then compare."
+            ]
+        },
+        "interviewQA": [
+            {
+                "question": "What are some ways to reverse a string?",
+                "answer": "1. `split('').reverse().join('')` (common)\n2. `for...of` loop building a new string backwards.\n3. Recursion (classic interview exercise).\n4. Two-pointer swap after converting to an array."
+            }
+        ]
+    },
+    {
+        "topic": {
+            "id": 12,
+            "slug": "object-essentials-methods",
+            "title": "Object Essentials & Methods",
+            "description": "Master object literals, property access, and built-in Object methods",
+            "level": 3,
+            "difficulty": "Easy",
+            "category": "Objects & OOP",
+            "order_index": 12,
+            "prerequisite_topic_id": 11
+        },
+        "learn": {
+            "definition": "Objects are the fundamental building blocks of JavaScript. They are collections of key-value pairs where values can be any type, including functions (methods). Modern JS provides powerful static methods on the Object constructor to manipulate and inspect these structures.",
+            "syntax": "// Object Literal\nconst person = {\n  firstName: 'John',\n  lastName: 'Doe',\n  greet() {\n    return 'Hello!';\n  }\n};\n\n// Static Methods\nObject.keys(person);   // ['firstName', 'lastName', 'greet']\nObject.values(person); // ['John', 'Doe', f]\nObject.entries(person); // [['firstName', 'John'], ...]\nObject.freeze(person);  // Prevents any changes\nObject.seal(person);    // Prevents adding/removing, allows editing existing",
+            "keyPoints": [
+                "Keys are strings or symbols",
+                "Property access can be dot notation (obj.key) or bracket notation (obj['key'])",
+                "Methods are properties that store functions",
+                "Object.freeze() makes an object immutable (shallowly)",
+                "Object.assign() and spread (...) are used for cloning/merging"
+            ]
+        },
+        "examples": [
+            {
+                "title": "Dynamic Property Access",
+                "code": "const config = {\n  theme: 'dark',\n  fontSize: 14\n};\n\nconst key = 'theme';\nconsole.log(config[key]); // 'dark'\n\n// Shorthand properties\nconst version = '1.0';\nconst app = { version }; // { version: '1.0' }",
+                "explanation": "Bracket notation is essential when keys are stored in variables or contain special characters.",
+                "difficulty": "Easy"
+            }
+        ],
+        "quiz": [
+            {
+                "id": "q1",
+                "question": "Which method returns an array of an object's own enumerable string-keyed property [key, value] pairs?",
+                "type": "multiple-choice",
+                "options": [
+                    "Object.keys()",
+                    "Object.values()",
+                    "Object.entries()",
+                    "Object.assign()"
+                ],
+                "correctAnswer": "Object.entries()",
+                "explanation": "Object.entries() returns an array of nested [key, value] arrays."
+            }
+        ],
+        "challenge": {
+            "title": "Object Key Swapper",
+            "description": "Write a function swapKeys(obj) that returns a new object where the keys and values are swapped.",
+            "starterCode": "function swapKeys(obj) {\n  // your code here\n}",
+            "testCases": [
+                {
+                    "input": "swapKeys({a: '1', b: '2'})",
+                    "expectedOutput": "{'1': 'a', '2': 'b'}"
+                }
+            ],
+            "hints": [
+                "Use Object.entries() and reduce() or a loop."
+            ]
+        },
+        "interviewQA": [
+            {
+                "question": "What is the difference between Object.freeze() and Object.seal()?",
+                "answer": "freeze() makes an object completely immutable: no adding, removing, or changing properties. seal() prevents adding or removing properties but allows changing the value of existing properties."
+            }
+        ]
+    },
+    {
+        "topic": {
+            "id": 13,
+            "slug": "this-keyword-mastery",
+            "title": "Mastering 'this' Keyword",
+            "titleLong": "The 'this' Keyword: call, apply, bind",
+            "description": "Understand execution context and how to manually set 'this'",
+            "level": 3,
+            "difficulty": "Hard",
+            "category": "Objects & OOP",
+            "order_index": 13,
+            "prerequisite_topic_id": 12
+        },
+        "learn": {
+            "definition": "The 'this' keyword refers to the object it belongs to, but its value is determined by how a function is called (the call-site). It allows functions to be reused across different objects. Explicit binding methods allow you to force 'this' to point to a specific object.",
+            "syntax": "// call: immediate execution\nfunc.call(context, arg1, arg2);\n\n// apply: immediate execution with array\nfunc.apply(context, [arg1, arg2]);\n\n// bind: returns a new function\nconst bound = func.bind(context);",
+            "keyPoints": [
+                "In a method, 'this' refers to the owner object",
+                "In a lone function, 'this' refers to Global (window) or undefined (strict mode)",
+                "Arrow functions do not have their own 'this'; they inherit it lexically",
+                "call/apply/bind override default binding",
+                "The 'new' keyword creates a new 'this' context"
+            ]
+        },
+        "examples": [
+            {
+                "title": "The Borrowing Pattern",
+                "code": "const runner = { name: 'Sonic', run: function(speed) { console.log(`${this.name} runs at ${speed}mph`); } };\nconst person = { name: 'Dave' };\n\nrunner.run.call(person, 20); // 'Dave runs at 20mph'",
+                "explanation": "We 'borrowed' the run method from runner and applied it to person using .call()",
+                "difficulty": "Medium"
+            }
+        ],
+        "quiz": [
+            {
+                "id": "q1",
+                "question": "What is the 'this' value in an arrow function?",
+                "type": "multiple-choice",
+                "options": [
+                    "The object calling it",
+                    "The global object",
+                    "The host environment",
+                    "Inherited from lexical scope"
+                ],
+                "correctAnswer": "Inherited from lexical scope",
+                "explanation": "Arrow functions don't have their own 'this'. They capture 'this' from the surrounding context where they were created."
+            }
+        ],
+        "challenge": {
+            "title": "Context Fixer",
+            "description": "Fix the following code using .bind() so that the greet method works correctly when passed to setTimeout.",
+            "starterCode": "const user = {\n  name: 'Veera',\n  greet() {\n    return 'Hello, ' + this.name;\n  }\n};\n\nconst greetFn = user.greet; // Fix this line\n// console.log(greetFn());",
+            "testCases": [
+                {
+                    "input": "const user={name:'Veera',greet(){return 'Hello, '+this.name}}; user.greet.bind(user)()",
+                    "expectedOutput": "Hello, Veera"
+                }
+            ],
+            "hints": [
+                "Assign user.greet.bind(user) to greetFn."
+            ]
+        },
+        "interviewQA": [
+            {
+                "question": "Explain the difference between call, apply, and bind.",
+                "answer": "call() and apply() both execute a function immediately. call() takes arguments individually, while apply() takes them as an array. bind() returns a new function with a fixed 'this' context, to be executed later."
+            }
+        ]
+    },
+    {
+        "topic": {
+            "id": 14,
+            "slug": "prototypes-constructors",
+            "title": "Prototypes & Constructors",
+            "description": "Deep dive into JS inheritance via the prototype chain",
+            "level": 3,
+            "difficulty": "Hard",
+            "category": "Objects & OOP",
+            "order_index": 14,
+            "prerequisite_topic_id": 13
+        },
+        "learn": {
+            "definition": "JavaScript is a prototype-based language. Every object has a link to a prototype object from which it can inherit properties and methods. Constructor functions are used with 'new' to create multiple instances sharing the same prototype behavior.",
+            "syntax": "function User(name) {\n  this.name = name;\n}\n\n// Adding to prototype\nUser.prototype.sayHi = function() {\n  return 'Hi ' + this.name;\n};\n\nconst u1 = new User('Alice');\nconsole.log(u1.__proto__ === User.prototype); // true",
+            "keyPoints": [
+                "__proto__ is the link to the object's prototype",
+                "prototype is a property on constructor functions",
+                "Prototype chain: Search climbs up until null is found",
+                "Methods on prototype save memory (shared across instances)",
+                "Object.create(proto) creates a new object with specified prototype"
+            ]
+        },
+        "examples": [
+            {
+                "title": "The Prototype Chain",
+                "code": "const animal = { eats: true };\nconst dog = Object.create(animal);\ndog.bark = true;\n\nconsole.log(dog.bark); // true (own property)\nconsole.log(dog.eats); // true (inherited property)\nconsole.log(dog.toString); // function (inherited from Object.prototype)",
+                "explanation": "When a property isn't found on the object, JS searches its prototype, then the prototype's prototype, and so on.",
+                "difficulty": "Medium"
+            }
+        ],
+        "quiz": [
+            {
+                "id": "q1",
+                "question": "What is the end of every prototype chain in JavaScript?",
+                "type": "multiple-choice",
+                "options": [
+                    "Object.prototype",
+                    "null",
+                    "undefined",
+                    "Function.prototype"
+                ],
+                "correctAnswer": "null",
+                "explanation": "Object.prototype.__proto__ is null, marking the end of the chain."
+            }
+        ],
+        "challenge": {
+            "title": "Prototype Extensions",
+            "description": "Add a method 'last()' to the Array prototype that returns the last element of the array.",
+            "starterCode": "// Your code here\n\n// Test:\n// [1, 2, 3].last()",
+            "testCases": [
+                {
+                    "input": "Array.prototype.last=function(){return this[this.length-1]}; [10,20].last()",
+                    "expectedOutput": "20"
+                }
+            ],
+            "hints": [
+                "Use Array.prototype.last = function() { return this[this.length - 1]; }"
+            ]
+        },
+        "interviewQA": [
+            {
+                "question": "What happens when the 'new' keyword is used?",
+                "answer": "1. A new empty object is created.\n2. The object is linked to the constructor's prototype.\n3. The constructor is called with 'this' set to the new object.\n4. If the constructor doesnt return an object, the new object is returned."
+            }
+        ]
+    },
+    {
+        "topic": {
+            "id": 15,
+            "slug": "classes-oop-principles",
+            "title": "Classes & OOP Principles",
+            "titleLong": "ES6 Classes: Inheritance & Encapsulation",
+            "description": "Modern syntax for OOP and core design principles",
+            "level": 3,
+            "difficulty": "Medium",
+            "category": "Objects & OOP",
+            "order_index": 15,
+            "prerequisite_topic_id": 14
+        },
+        "learn": {
+            "definition": "Classes in ES6 are 'syntactic sugar' over prototypal inheritance, offering a cleaner way to implement Object-Oriented patterns. Core principles include Encapsulation (hiding state), Inheritance (sharing behavior), and Polymorphism (overriding behavior).",
+            "syntax": "class Person {\n  #secret = 'Value'; // Private field\n  \n  constructor(name) {\n    this.name = name;\n  }\n\n  speak() { return 'I am ' + this.name; }\n}\n\nclass Student extends Person {\n  speak() { return super.speak() + ' (Student)'; }\n}",
+            "keyPoints": [
+                "Constructor() is for initialization",
+                "'extends' handles inheritance automatically",
+                "'super()' calls the parent constructor",
+                "Private fields (#) are truly hidden from outside",
+                "Static methods belong to the class, not the instance"
+            ]
+        },
+        "examples": [
+            {
+                "title": "Polymorphism in Action",
+                "code": "class Shape {\n  draw() { return 'Drawing shape...'; }\n}\n\nclass Circle extends Shape {\n  draw() { return 'Drawing circle...'; }\n}\n\nconst shapes = [new Shape(), new Circle()];\nshapes.forEach(s => console.log(s.draw()));",
+                "explanation": "Even though they are both 'Shapes' in a list, each draws according to its own implementation.",
+                "difficulty": "Medium"
+            }
+        ],
+        "quiz": [
+            {
+                "id": "q1",
+                "question": "Which keyword is used to access methods on the parent class?",
+                "type": "multiple-choice",
+                "options": [
+                    "parent",
+                    "this",
+                    "super",
+                    "root"
+                ],
+                "correctAnswer": "super",
+                "explanation": "super is used to call parent constructors and methods."
+            }
+        ],
+        "challenge": {
+            "title": "The Bank Account",
+            "description": "Create a BankAccount class with a private field #balance. Add methods deposit(amount) and getBalance().",
+            "starterCode": "class BankAccount {\n  // your code here\n}",
+            "testCases": [
+                {
+                    "input": "const b = new BankAccount(); b.deposit(100); b.getBalance()",
+                    "expectedOutput": "100"
+                }
+            ],
+            "hints": [
+                "Define #balance = 0 inside the class."
+            ]
+        },
+        "interviewQA": [
+            {
+                "question": "What is Encapsulation?",
+                "answer": "Encapsulation is the bundling of data (properties) and the methods that operate on that data into a single unit (object/class), while restricting direct access to some components using private fields (#)."
+            }
+        ]
+    },
+    {
+        "topic": {
+            "id": 16,
+            "slug": "scope-closures",
+            "title": "Scope & Closures",
+            "description": "Master lexical scope, closure mechanics, and IIFEs",
+            "level": 4,
+            "difficulty": "Hard",
+            "category": "Advanced Functions",
+            "order_index": 16,
+            "prerequisite_topic_id": 15
+        },
+        "learn": {
+            "definition": "Scope determines the visibility of variables. Lexical scope means that functions have access to the variables defined in their outer environment at the time of their creation. A closure is the combination of a function and its lexical environment, allowing it to 'remember' variables even after the outer function has finished executing.",
+            "syntax": "// Lexical Scope\nfunction outer() {\n  const secret = '42';\n  return function inner() {\n    return secret; // Closure: access to outer secret\n  };\n}\n\n// IIFE (Immediately Invoked Function Expression)\n(function() {\n  var temp = 'private';\n  console.log('Running immediately');\n})();",
+            "keyPoints": [
+                "Global Scope vs Local/Block Scope",
+                "Lexical environment is defined at compile time",
+                "Closures enable data privacy and state persistence",
+                "IIFEs prevent polluting the global namespace",
+                "Stale closures happen when inner functions hold old variable references"
+            ]
+        },
+        "examples": [
+            {
+                "title": "Creating a Private Counter",
+                "code": "function createCounter() {\n  let count = 0;\n  return {\n    inc: () => ++count,\n    dec: () => --count,\n    val: () => count\n  };\n}\n\nconst c = createCounter();\nconsole.log(c.inc()); // 1\nconsole.log(c.inc()); // 2\nconsole.log(c.val()); // 2",
+                "explanation": "The count variable is private to the createCounter scope, but accessible to the returned methods via closure.",
+                "difficulty": "Medium"
+            }
+        ],
+        "quiz": [
+            {
+                "id": "q1",
+                "question": "What is a closure in JavaScript?",
+                "type": "multiple-choice",
+                "options": [
+                    "A way to close the browser tab",
+                    "A function that returns undefined",
+                    "A function combined with its lexical environment",
+                    "A method to delete variables"
+                ],
+                "correctAnswer": "A function combined with its lexical environment",
+                "explanation": "A closure allows a function to access variables from its outer scope even after that scope has closed."
+            }
+        ],
+        "challenge": {
+            "title": "The Multiply Tool",
+            "description": "Create a function multiply(a) that returns another function that takes b and returns their product.",
+            "starterCode": "function multiply(a) {\n  // your code here\n}",
+            "testCases": [
+                {
+                    "input": "multiply(5)(10)",
+                    "expectedOutput": "50"
+                }
+            ],
+            "hints": [
+                "Return an anonymous function or arrow function capturing 'a'."
+            ]
+        },
+        "interviewQA": [
+            {
+                "question": "What are the common use cases for closures?",
+                "answer": "1. Data privacy (emulating private methods).\n2. Function factories (creating functions with pre-configured values).\n3. Event handlers and callbacks (maintaining state).\n4. Partial application and currying."
+            }
+        ]
+    },
+    {
+        "topic": {
+            "id": 17,
+            "slug": "functional-patterns",
+            "title": "Functional Patterns",
+            "titleLong": "HOFs, Callbacks, Currying & Composition",
+            "description": "Advanced programming patterns for clean and reusable code",
+            "level": 4,
+            "difficulty": "Hard",
+            "category": "Advanced Functions",
+            "order_index": 17,
+            "prerequisite_topic_id": 16
+        },
+        "learn": {
+            "definition": "Higher-Order Functions (HOFs) are functions that take other functions as arguments or return them. Currying is the process of converting a function with multiple arguments into a sequence of functions, each taking a single argument. Function Composition is the act of combining simple functions to build more complex ones.",
+            "syntax": "// HOF\nconst withLogging = (fn) => (...args) => {\n  console.log('Calling:', fn.name);\n  return fn(...args);\n};\n\n// Currying\nconst curriedSum = a => b => a + b;\n\n// Composition\nconst compose = (f, g) => (x) => f(g(x));",
+            "keyPoints": [
+                "HOFs enable the 'Don't Repeat Yourself' (DRY) principle",
+                "Callbacks are functions passed as arguments to be executed later",
+                "Currying helps with partial application (fixing some arguments)",
+                "Composition makes logic more declarative and readable",
+                "Pure functions (no side effects) are fundamental to these patterns"
+            ]
+        },
+        "examples": [
+            {
+                "title": "Custom HOF: Timing",
+                "code": "function measureTime(fn) {\n  return function(...args) {\n    console.time('label');\n    const res = fn(...args);\n    console.timeEnd('label');\n    return res;\n  }\n}\n\nconst slowAdd = measureTime((a, b) => a + b);\nslowAdd(5, 10);",
+                "explanation": "measureTime is a HOF that wraps any function and adds performance logging.",
+                "difficulty": "Medium"
+            }
+        ],
+        "quiz": [
+            {
+                "id": "q1",
+                "question": "Which term describes a function that takes another function as an argument?",
+                "type": "multiple-choice",
+                "options": [
+                    "First-Class Function",
+                    "Higher-Order Function",
+                    "Constructor Function",
+                    "Arrow Function"
+                ],
+                "correctAnswer": "Higher-Order Function",
+                "explanation": "Any function that operates on other functions is called a Higher-Order Function."
+            }
+        ],
+        "challenge": {
+            "title": "Simple Currier",
+            "description": "Write a curried version of a function that calculates total price: calcTotal(taxRate)(price).",
+            "starterCode": "function calcTotal(taxRate) {\n  // your code here\n}",
+            "testCases": [
+                {
+                    "input": "calcTotal(0.1)(100)",
+                    "expectedOutput": "110"
+                }
+            ],
+            "hints": [
+                "Return a function that takes 'price' and returns price + (price * taxRate)."
+            ]
+        },
+        "interviewQA": [
+            {
+                "question": "What is function currying and why is it useful?",
+                "answer": "Currying is transforming a function with N arguments into N functions with 1 argument. It's useful for: 1. Reusing logic with partial application. 2. Making code more modular and easier to test. 3. Handling arguments gracefully over time."
+            }
+        ]
+    },
+    {
+        "topic": {
+            "id": 18,
+            "slug": "performance-patterns",
+            "title": "Performance Patterns",
+            "titleLong": "Optimizing with Debounce & Throttle",
+            "description": "Control function execution frequency for better browser performance",
+            "level": 4,
+            "difficulty": "Hard",
+            "category": "Advanced Functions",
+            "order_index": 18,
+            "prerequisite_topic_id": 17
+        },
+        "learn": {
+            "definition": "Debouncing and Throttling are techniques used to control how often a function is executed over time. They are critical for performance-heavy tasks like window resizing, scrolling, or search input typing.",
+            "syntax": "// Debounce: Runs only AFTER delay since last call\nfunction debounce(fn, delay) {\n  let timer;\n  return (...args) => {\n    clearTimeout(timer);\n    timer = setTimeout(() => fn(...args), delay);\n  };\n}\n\n// Throttle: Runs at most once every interval\nfunction throttle(fn, limit) {\n  let waiting = false;\n  return (...args) => {\n    if (!waiting) {\n      fn(...args);\n      waiting = true;\n      setTimeout(() => waiting = false, limit);\n    }\n  };\n}",
+            "keyPoints": [
+                "Debounce is great for 'Search as you type' inputs",
+                "Throttle is perfect for scroll/resize event handlers",
+                "Both rely on closures to maintain state (timers/flags)",
+                "Reduces CPU usage and prevents layout thrashing",
+                "Native versions are often used from libraries like Lodash"
+            ]
+        },
+        "examples": [
+            {
+                "title": "Resize Throttling",
+                "code": "const updateLayout = () => console.log('Re-calculating layout...');\nconst throttledResize = throttle(updateLayout, 200);\n\nwindow.addEventListener('resize', throttledResize);",
+                "explanation": "Instead of firing dozens of times per second, the layout only updates every 200ms during resize.",
+                "difficulty": "Medium"
+            }
+        ],
+        "quiz": [
+            {
+                "id": "q1",
+                "question": "Which technique is best for a search input that triggers an API call?",
+                "type": "multiple-choice",
+                "options": [
+                    "Throttling",
+                    "Debouncing",
+                    "Memoization",
+                    "Recursion"
+                ],
+                "correctAnswer": "Debouncing",
+                "explanation": "Debouncing ensures the API is only called once the user has finished typing for a certain duration."
+            }
+        ],
+        "challenge": {
+            "title": "Custom Debounce",
+            "description": "Implement a debounce function that receives a context and arguments and applies them to the original function.",
+            "starterCode": "function debounce(fn, ms) {\n  // your code here\n}",
+            "testCases": [
+                {
+                    "input": "typeof debounce(() => {}, 100)",
+                    "expectedOutput": "function"
+                }
+            ],
+            "hints": [
+                "Use apply(this, args) inside the setTimeout callback."
+            ]
+        },
+        "interviewQA": [
+            {
+                "question": "What is the key difference between debounce and throttle?",
+                "answer": "Debounce resets its timer every time it's called; it only runs after a period of calm. Throttle ensures a function runs at a regular interval (maximum once every X ms) regardless of how many times it is triggered."
+            }
+        ]
+    },
+    {
+        "topic": {
+            "id": 19,
+            "slug": "dom-essentials",
+            "title": "DOM Essentials",
+            "description": "Learn to select, create, and manipulate elements in the document tree",
+            "level": 5,
+            "difficulty": "Easy",
+            "category": "DOM & Browser",
+            "order_index": 19,
+            "prerequisite_topic_id": 18
+        },
+        "learn": {
+            "definition": "The Document Object Model (DOM) is a programming interface for web documents. It represents the page as a logical tree where each node is an object. JavaScript can use the DOM API to change structure, style, and content dynamically.",
+            "syntax": "// Selectors\nconst el = document.getElementById('id');\nconst els = document.querySelectorAll('.class');\n\n// Manipulation\nconst newDiv = document.createElement('div');\nnewDiv.innerHTML = '<p>Hello</p>';\nnewDiv.classList.add('active');\n\n// Hierarchy\ndocument.body.appendChild(newDiv);\nconst parent = el.parentNode;\nconst children = el.children;",
+            "keyPoints": [
+                "document object is the entry point",
+                "querySelectorAll returns a static NodeList (not an array)",
+                "innerText vs textContent vs innerHTML",
+                "style property allows direct CSS manipulation (camelCase)",
+                "Creating and removing nodes (appendChild, removeChild, remove)"
+            ]
+        },
+        "examples": [
+            {
+                "title": "Dynamic Content Builder",
+                "code": "function createCard(title, text) {\n  const card = document.createElement('div');\n  const h2 = document.createElement('h2');\n  h2.textContent = title;\n  const p = document.createElement('p');\n  p.textContent = text;\n  \n  card.append(h2, p);\n  return card;\n}\n\ndocument.querySelector('#container').append(createCard('JS', 'Rocks!'));",
+                "explanation": "This example shows programmatic creation and assembly of DOM elements without innerHTML (more secure).",
+                "difficulty": "Easy"
+            }
+        ],
+        "quiz": [
+            {
+                "id": "q1",
+                "question": "Which property allows you to change the plain text of an element?",
+                "type": "multiple-choice",
+                "options": [
+                    "innerHTML",
+                    "textContent",
+                    "value",
+                    "content"
+                ],
+                "correctAnswer": "textContent",
+                "explanation": "textContent sets or returns the text content of the specified node, ignoring HTML tags."
+            }
+        ],
+        "challenge": {
+            "title": "The List Builder",
+            "description": "Create a function addItemToList(ulId, text) that creates an <li> with the given text and appends it to the specified <ul>.",
+            "starterCode": "function addItemToList(ulId, text) {\n  // your code here\n}",
+            "testCases": [
+                {
+                    "input": "typeof addItemToList",
+                    "expectedOutput": "function"
+                }
+            ],
+            "hints": [
+                "Use document.getElementById and createElement."
+            ]
+        },
+        "interviewQA": [
+            {
+                "question": "What is the difference between innerHTML and textContent?",
+                "answer": "innerHTML returns the full HTML inside an element (tags and text) and poses an XSS risk. textContent returns only the combined text of all child nodes and is safer and more performant."
+            }
+        ]
+    },
+    {
+        "topic": {
+            "id": 20,
+            "slug": "event-mastery",
+            "title": "Event Mastery",
+            "description": "Deep dive into event propagation, bubbling, and delegation",
+            "level": 5,
+            "difficulty": "Medium",
+            "category": "DOM & Browser",
+            "order_index": 20,
+            "prerequisite_topic_id": 19
+        },
+        "learn": {
+            "definition": "Events are actions that happen in the system (like clicks or keypresses). Event propagation describes the order in which these events travel through the DOM. Mastery involves understanding capturing, bubbling, and how to use delegation for efficient memory management.",
+            "syntax": "// Adding listener\nel.addEventListener('click', (e) => {\n  console.log('Clicked!', e.target);\n});\n\n// Propagation control\ne.stopPropagation(); // Stops bubbling/capturing\ne.preventDefault();  // Stops default action (like link navigation)",
+            "keyPoints": [
+                "Capturing Phase: Root down to target",
+                "Target Phase: At the element",
+                "Bubbling Phase: Target back up to root",
+                "Event Delegation: Single listener on parent for all children",
+                "The 'event' object (e.target vs e.currentTarget)"
+            ]
+        },
+        "examples": [
+            {
+                "title": "Efficient List Handler (Delegation)",
+                "code": "const list = document.querySelector('ul');\nlist.addEventListener('click', (e) => {\n  if (e.target.tagName === 'LI') {\n    console.log('Item clicked:', e.target.textContent);\n  }\n});",
+                "explanation": "Instead of adding listeners to 100 <li> elements, we add one to <ul>. It catches bubbles from any <li> child.",
+                "difficulty": "Medium"
+            }
+        ],
+        "quiz": [
+            {
+                "id": "q1",
+                "question": "In which phase do events normally trigger listeners unless specified otherwise?",
+                "type": "multiple-choice",
+                "options": [
+                    "Capturing",
+                    "Target",
+                    "Bubbling",
+                    "Execution"
+                ],
+                "correctAnswer": "Bubbling",
+                "explanation": "By default, addEventListener uses the bubbling phase (false as 3rd param)."
+            }
+        ],
+        "challenge": {
+            "title": "The Stop Button",
+            "description": "Write a listener for a button that stops the event from reaching its parent div.",
+            "starterCode": "document.querySelector('button').addEventListener('click', (e) => {\n  // your code here\n});",
+            "testCases": [
+                {
+                    "input": "typeof stopPropagation",
+                    "expectedOutput": "undefined"
+                }
+            ],
+            "hints": [
+                "Use e.stopPropagation()."
+            ]
+        },
+        "interviewQA": [
+            {
+                "question": "What is the difference between e.target and e.currentTarget?",
+                "answer": "e.target is the specific element that triggered the event (the actual button clicked). e.currentTarget is the element to which the event listener is attached (the parent container)."
+            }
+        ]
+    },
+    {
+        "topic": {
+            "id": 21,
+            "slug": "forms-json-storage",
+            "title": "Forms & Storage Essentials",
+            "description": "Handle user input, JSON data, and local browser storage",
+            "level": 5,
+            "difficulty": "Medium",
+            "category": "DOM & Browser",
+            "order_index": 21,
+            "prerequisite_topic_id": 20
+        },
+        "learn": {
+            "definition": "Web applications need to persist data and process user inputs. Browser storage APIs (LocalStorage/SessionStorage) allow storing simple data as strings. JSON (JavaScript Object Notation) is the standard format for transferring data and is essential for serializing objects for storage.",
+            "syntax": "// JSON\nconst jsonStr = JSON.stringify({id: 1});\nconst obj = JSON.parse(jsonStr);\n\n// Storage\nlocalStorage.setItem('key', 'value');\nlocalStorage.getItem('key');\n\n// Form Submit\nform.onsubmit = (e) => {\n  e.preventDefault();\n  const formData = new FormData(form);\n  console.log(formData.get('username'));\n};",
+            "keyPoints": [
+                "LocalStorage: Permanent until cleared",
+                "SessionStorage: Cleared on tab close",
+                "JSON.stringify/parse are synchronous and blocking",
+                "FormData API simplifies extraction of input values",
+                "Cookies: Smaller size, sent with every HTTP request"
+            ]
+        },
+        "examples": [
+            {
+                "title": "Simple Theme Saver",
+                "code": "const saveTheme = (theme) => {\n  localStorage.setItem('user-theme', theme);\n};\n\nconst loadTheme = () => {\n  return localStorage.getItem('user-theme') || 'light';\n};\n\nconsole.log('Applied:', loadTheme());",
+                "explanation": "Using localStorage to remember user preferences across sessions.",
+                "difficulty": "Easy"
+            }
+        ],
+        "quiz": [
+            {
+                "id": "q1",
+                "question": "Which method turns a JavaScript object into a JSON string?",
+                "type": "multiple-choice",
+                "options": [
+                    "JSON.parse()",
+                    "JSON.stringify()",
+                    "JSON.objectify()",
+                    "JSON.toLocal()"
+                ],
+                "correctAnswer": "JSON.stringify()",
+                "explanation": "stringify() serializes an object; parse() deserializes a string back into an object."
+            }
+        ],
+        "challenge": {
+            "title": "Auto-Saver",
+            "description": "Write a function that listens to 'input' events on a text area and saves the text to localStorage with key 'draft'.",
+            "starterCode": "document.querySelector('textarea').addEventListener('input', (e) => {\n  // your code here\n});",
+            "testCases": [
+                {
+                    "input": "typeof localStorage",
+                    "expectedOutput": "object"
+                }
+            ],
+            "hints": [
+                "Use localStorage.setItem('draft', e.target.value)."
+            ]
+        },
+        "interviewQA": [
+            {
+                "question": "What are the limitations of LocalStorage?",
+                "answer": "1. Capacity: Usually limited to 5-10MB. 2. Synchronous: Blocking operations. 3. Security: Accessible via JS (vulnerable to XSS). 4. Data Type: Only stores strings."
+            }
+        ]
+    },
+    {
+        "topic": {
+            "id": 22,
+            "slug": "async-fundamentals",
+            "title": "Async Fundamentals",
+            "description": "Master the Event Loop, Call Stack, and Microtask queue",
+            "level": 6,
+            "difficulty": "Hard",
+            "category": "Async JS",
+            "order_index": 22,
+            "prerequisite_topic_id": 21
+        },
+        "learn": {
+            "definition": "JavaScript is single-threaded, meaning it can only execute one task at a time. Asynchronous programming enables non-blocking behavior using the Event Loop. The Event Loop prioritizes the Call Stack, and once empty, it processes Microtasks (Promises) before Macrotasks (setTimeout).",
+            "syntax": "console.log('1'); // Sync\n\nsetTimeout(() => console.log('2'), 0); // Macrotask\n\nPromise.resolve().then(() => console.log('3')); // Microtask\n\nconsole.log('4'); // Sync\n// Output: 1, 4, 3, 2",
+            "keyPoints": [
+                "Call Stack: Where sync code executes",
+                "Web APIs: Browser handles timers, DOM events, and AJAX",
+                "Callback Queue (Macrotasks): Ready timeouts/intervals",
+                "Microtask Queue: Higher priority (Promises, MutationObserver)",
+                "Zero delay in setTimeout() doesn't mean immediate execution"
+            ]
+        },
+        "examples": [
+            {
+                "title": "Visualization of Priority",
+                "code": "setTimeout(() => console.log('Timeout'), 0);\n\nPromise.resolve().then(() => {\n  console.log('Promise 1');\n  Promise.resolve().then(() => console.log('Promise 2'));\n});\n\nconsole.log('Script end');",
+                "explanation": "Even though Promise 2 is created inside another Promise, it will still execute BEFORE the Timeout because the entire Microtask queue must be empty before the next Macrotask is pulled.",
+                "difficulty": "Hard"
+            }
+        ],
+        "quiz": [
+            {
+                "id": "q1",
+                "question": "Which of these is processed in the Microtask queue?",
+                "type": "multiple-choice",
+                "options": [
+                    "setTimeout",
+                    "setInterval",
+                    "Promises",
+                    "DOM click events"
+                ],
+                "correctAnswer": "Promises",
+                "explanation": "Promises and MutationObservers are categorized as Microtasks and have higher priority than Macrotasks like timers."
+            }
+        ],
+        "challenge": {
+            "title": "The Execution Order",
+            "description": "Predict the output of a snippet involving a mix of sync code, promises, and timeouts.",
+            "starterCode": "// No code to write, identify the order:\n// 1. console.log('A')\n// 2. setTimeout(() => console.log('B'), 0)\n// 3. Promise.resolve().then(() => console.log('C'))\n// 4. console.log('D')",
+            "testCases": [
+                {
+                    "input": "'A'+'D'+'C'+'B'",
+                    "expectedOutput": "ADCB"
+                }
+            ],
+            "hints": [
+                "Sync first, then Micro, then Macro."
+            ]
+        },
+        "interviewQA": [
+            {
+                "question": "Why is the Microtask queue processed before the next Macrotask?",
+                "answer": "This design ensures that asynchronous operations related to the current task (like Promise reactions) are finished before allowing the browser to move to a completely new task or perform rendering."
+            }
+        ]
+    },
+    {
+        "topic": {
+            "id": 23,
+            "slug": "mastering-promises",
+            "title": "Mastering Promises",
+            "description": "Deep dive into Promise states, chaining, and resolving Callback Hell",
+            "level": 6,
+            "difficulty": "Hard",
+            "category": "Async JS",
+            "order_index": 23,
+            "prerequisite_topic_id": 22
+        },
+        "learn": {
+            "definition": "A Promise is an object representing the eventual completion (or failure) of an asynchronous operation. They replaced nested callbacks ('Callback Hell') by providing a clean, chainable API for handling future values.",
+            "syntax": "const myPromise = new Promise((resolve, reject) => {\n  const success = true;\n  if (success) resolve('Worked!');\n  else reject('Error!');\n});\n\nmyPromise\n  .then(res => res + ' Adding more')\n  .then(final => console.log(final))\n  .catch(err => console.error(err))\n  .finally(() => console.log('Done'));",
+            "keyPoints": [
+                "States: Pending, Fulfilled, Rejected",
+                "Immutable: A promise can change state only once",
+                ".then() always returns a new Promise",
+                "Error Bubbling: .catch() handles errors from any previous .then()",
+                "Avoiding nesting: Return the promise inside .then() to stay flat"
+            ]
+        },
+        "examples": [
+            {
+                "title": "Callback Hell vs. Promise Chain",
+                "code": "// Nested Callbacks (Avoid)\ngetData(a => {\n  getMoreData(a, b => {\n    getEvenMore(b, c => console.log(c));\n  });\n});\n\n// Promise Chain (Better)\ngetData()\n  .then(a => getMoreData(a))\n  .then(b => getEvenMore(b))\n  .then(c => console.log(c));",
+                "explanation": "Promises allow asynchronous logic to be read linearly from top to bottom.",
+                "difficulty": "Medium"
+            }
+        ],
+        "quiz": [
+            {
+                "id": "q1",
+                "question": "What does a .then() callback return by default if no value is explicitly returned?",
+                "type": "multiple-choice",
+                "options": [
+                    "null",
+                    "A promise resolving to undefined",
+                    "Error",
+                    "The previous value"
+                ],
+                "correctAnswer": "A promise resolving to undefined",
+                "explanation": "If a handler function doesn't return anything, then() returns a new Promise that resolves to undefined."
+            }
+        ],
+        "challenge": {
+            "title": "Promise Wrapper",
+            "description": "Convert a callback-based delay function to a Promise-based one.",
+            "starterCode": "function wait(ms) {\n  // return a promise that resolves after ms\n}",
+            "testCases": [
+                {
+                    "input": "wait(10) instanceof Promise",
+                    "expectedOutput": "true"
+                }
+            ],
+            "hints": [
+                "Use return new Promise((resolve) => setTimeout(resolve, ms));"
+            ]
+        },
+        "interviewQA": [
+            {
+                "question": "What is Callback Hell and how do Promises solve it?",
+                "answer": "Callback Hell is the nesting of several asynchronous callbacks within one another, making code unreadable (pyramid of doom). Promises solve this by using chaining (.then()), allowing async code to look and act like sync code."
+            }
+        ]
+    },
+    {
+        "topic": {
+            "id": 24,
+            "slug": "async-await-apis",
+            "title": "Modern Async: async/await",
+            "description": "Write cleaner async code using async functions and fetch/axios",
+            "level": 6,
+            "difficulty": "Medium",
+            "category": "Async JS",
+            "order_index": 24,
+            "prerequisite_topic_id": 23
+        },
+        "learn": {
+            "definition": "Introduced in ES2017, async/await is 'syntactic sugar' built on top of Promises. It makes asynchronous code look like synchronous code, making it easier to write, read, and debug. The 'await' keyword pauses the execution of the async function until the promise is settled.",
+            "syntax": "async function fetchData() {\n  try {\n    const response = await fetch('https://api.example.com/data');\n    if (!response.ok) throw new Error('Failed');\n    const data = await response.json();\n    return data;\n  } catch (err) {\n    console.log(err);\n  }\n}",
+            "keyPoints": [
+                "Async functions always return a Promise",
+                "Await can only be used inside async functions (or top-level modules)",
+                "Try/Catch is the standard way to handle errors with await",
+                "await fetch() only rejects on network failure, not 404/500 errors",
+                "await block execution of the function, but not the whole thread"
+            ]
+        },
+        "examples": [
+            {
+                "title": "Sequential vs Parallel",
+                "code": "// Sequential (Slow)\nconst a = await getA();\nconst b = await getB();\n\n// Parallel (Fast)\nconst [a, b] = await Promise.all([getA(), getB()]);",
+                "explanation": "Using Promise.all allows independent async tasks to run concurrently, significantly improving performance.",
+                "difficulty": "Hard"
+            }
+        ],
+        "quiz": [
+            {
+                "id": "q1",
+                "question": "What does an 'async' function return if you return a simple string?",
+                "type": "multiple-choice",
+                "options": [
+                    "A string",
+                    "A Promise resolving to that string",
+                    "undefined",
+                    "An error"
+                ],
+                "correctAnswer": "A Promise resolving to that string",
+                "explanation": "Async functions are guaranteed to return a Promise."
+            }
+        ],
+        "challenge": {
+            "title": "The Data Fetcher",
+            "description": "Implement a function getFirstPost() using fetch and async/await that returns the title of the first post from 'https://jsonplaceholder.typicode.com/posts'.",
+            "starterCode": "async function getFirstPost() {\n  // your code here\n}",
+            "testCases": [
+                {
+                    "input": "typeof getFirstPost",
+                    "expectedOutput": "function"
+                }
+            ],
+            "hints": [
+                "Fetch the URL, await the json(), then return posts[0].title."
+            ]
+        },
+        "interviewQA": [
+            {
+                "question": "Does 'await' block the main thread?",
+                "answer": "No. It pauses the execution of the specific async function, but the JavaScript engine continues to execute other tasks in the Event Loop while waiting for that promise to resolve."
+            }
+        ]
+    },
+    {
+        "topic": {
+            "id": 25,
+            "slug": "promise-api-combinators",
+            "title": "Advanced Promise APIs",
+            "description": "Master allSettled, any, race, and all patterns for complex async flow",
+            "level": 6,
+            "difficulty": "Medium",
+            "category": "Async JS",
+            "order_index": 25,
+            "prerequisite_topic_id": 24
+        },
+        "learn": {
+            "definition": "The static Promise methods (combinators) allow you to handle multiple asynchronous operations simultaneously with different logic for success and failure.",
+            "syntax": "// all: all must succeed\nPromise.all([p1, p2]);\n\n// allSettled: wait for all to finish, regardless of result\nPromise.allSettled([p1, p2]);\n\n// race: first one to finish (win or fail)\nPromise.race([p1, p2]);\n\n// any: first one to SUCCEED\nPromise.any([p1, p2]);",
+            "keyPoints": [
+                "Promise.all: Fails fast if any promise rejects",
+                "Promise.allSettled: Returns status and value/reason for each",
+                "Promise.race: Useful for request timeouts",
+                "Promise.any: Useful for redundant service requests (load balancing)"
+            ]
+        },
+        "examples": [
+            {
+                "title": "Implementation of a Request Timeout",
+                "code": "const timeout = (ms) => new Promise((_, rej) => \n  setTimeout(() => rej('Timed out!'), ms)\n);\n\nasync function fetchWithTimeout(url, ms) {\n  return Promise.race([\n    fetch(url),\n    timeout(ms)\n  ]);\n}",
+                "explanation": "We race a real fetch against a self-cancelling promise to simulate a network timeout.",
+                "difficulty": "Hard"
+            }
+        ],
+        "quiz": [
+            {
+                "id": "q1",
+                "question": "Which method would you use if you need the result of every promise, regardless of whether it was rejected?",
+                "type": "multiple-choice",
+                "options": [
+                    "Promise.all",
+                    "Promise.any",
+                    "Promise.allSettled",
+                    "Promise.race"
+                ],
+                "correctAnswer": "Promise.allSettled",
+                "explanation": "allSettled() returns an array describing the outcome of each promise."
+            }
+        ],
+        "challenge": {
+            "title": "Double Fetch",
+            "description": "Write a function that fetches from two URLs in parallel and returns an array of both results.",
+            "starterCode": "async function doubleFetch(url1, url2) {\n  // use Promise.all\n}",
+            "testCases": [
+                {
+                    "input": "typeof doubleFetch",
+                    "expectedOutput": "function"
+                }
+            ],
+            "hints": [
+                "await Promise.all([fetch(url1), fetch(url2)])"
+            ]
+        },
+        "interviewQA": [
+            {
+                "question": "What happens if one promise rejects in Promise.all?",
+                "answer": "The entire Promise.all immediately rejects with that specific error. It does not wait for the other promises to complete."
+            }
+        ]
+    },
+    {
+        "topic": {
+            "id": 26,
+            "slug": "modules-modern-syntax",
+            "title": "Modules & Modern Syntax",
+            "description": "Master ESM import/export, Optional Chaining, and Nullish Coalescing",
+            "level": 7,
+            "difficulty": "Easy",
+            "category": "Modern JS",
+            "order_index": 26,
+            "prerequisite_topic_id": 25
+        },
+        "learn": {
+            "definition": "ES Modules (ESM) are the standard for organizing JavaScript code into reusable files. Modern JavaScript (ES2020+) also introduced powerful operators like Optional Chaining and Nullish Coalescing to handle deeply nested data and default values more safely without crashes or logical errors (like treating '0' as falsy).",
+            "syntax": "// module.js\nexport const name = 'JS';\nexport default function greet() {}\n\n// main.js\nimport greet, { name } from './module.js';\n\n// Operators\nconst street = user?.address?.street; // Optional Chaining\nconst count = user?.loginCount ?? 1;   // Nullish Coalescing",
+            "keyPoints": [
+                "ESM are 'strict mode' by default",
+                "Named exports must be imported with exact names in braces",
+                "Default export can be imported with any name",
+                "Optional Chaining (?.) short-circuits to undefined if parent is null/undefined",
+                "Nullish Coalescing (??) only checks for null/undefined (unlike ||)"
+            ]
+        },
+        "examples": [
+            {
+                "title": "Logical OR vs Nullish Coalescing",
+                "code": "const count = 0;\n\nconsole.log(count || 10); // 10 (0 is falsy)\nconsole.log(count ?? 10); // 0 (0 is not nullish)",
+                "explanation": "?? is superior for configuration objects where 0 or an empty string are valid inputs.",
+                "difficulty": "Easy"
+            }
+        ],
+        "quiz": [
+            {
+                "id": "q1",
+                "question": "Which operator would you use to prevent 'Cannot read property price of undefined'?",
+                "type": "multiple-choice",
+                "options": [
+                    "??",
+                    "?.",
+                    "||",
+                    "&&"
+                ],
+                "correctAnswer": "?.",
+                "explanation": "Optional chaining (?.) safely returns undefined if any part of the chain is nullish."
+            }
+        ],
+        "challenge": {
+            "title": "The Safe Accessor",
+            "description": "Write a function getCity(user) that returns the user.profile.address.city string using optional chaining and returns 'Unknown' as a fallback using ??.",
+            "starterCode": "function getCity(user) {\n  // your code here\n}",
+            "testCases": [
+                {
+                    "input": "getCity({})",
+                    "expectedOutput": "Unknown"
+                }
+            ],
+            "hints": [
+                "Combine user?.profile?.address?.city with ?? 'Unknown'."
+            ]
+        },
+        "interviewQA": [
+            {
+                "question": "What is the difference between Named and Default exports?",
+                "answer": "Named exports allow exporting multiple items per file and require exact matching during import. Default exports allow only one item per file and can be imported with any name without braces."
+            }
+        ]
+    },
+    {
+        "topic": {
+            "id": 27,
+            "slug": "advanced-collections",
+            "title": "Advanced Collections",
+            "titleLong": "Mastering Map, Set, WeakMap, WeakSet",
+            "description": "Modern data structures for specialized use cases and memory management",
+            "level": 7,
+            "difficulty": "Medium",
+            "category": "Modern JS",
+            "order_index": 27,
+            "prerequisite_topic_id": 26
+        },
+        "learn": {
+            "definition": "While Objects and Arrays are versatile, ES6 introduced specialized collections. Maps are ideal for arbitrary key-value pairs (including object keys), and Sets are for unique value collections. Weak variants (WeakMap/WeakSet) allow for automatic Garbage Collection of their entries once the source objects have no other references.",
+            "syntax": "// Map\nconst map = new Map();\nmap.set(document.body, 'Body Node');\n\n// Set\nconst set = new Set([1, 1, 2]); // List is [1, 2]\n\n// WeakMap\nlet obj = {id: 1};\nconst wm = new WeakMap();\nwm.set(obj, 'private data');\nobj = null; // Entry is now eligible for GC",
+            "keyPoints": [
+                "Maps preserve insertion order",
+                "Maps can have any data type as key (Objects, Functions)",
+                "Sets automatically handle deduplication",
+                "WeakMap keys must be Objects",
+                "Weak collections are not iterable"
+            ]
+        },
+        "examples": [
+            {
+                "title": "Unique ID Tracker",
+                "code": "const visitors = new Set();\nfunction logVisit(userId) {\n  visitors.add(userId);\n  console.log('Unique visitors:', visitors.size);\n}",
+                "explanation": "A Set makes tracking unique occurrences trivial without manually checking for existence.",
+                "difficulty": "Easy"
+            }
+        ],
+        "quiz": [
+            {
+                "id": "q1",
+                "question": "Why would you use a WeakMap instead of a regular Map?",
+                "type": "multiple-choice",
+                "options": [
+                    "It is faster",
+                    "It allows strings as keys",
+                    "It prevents memory leaks by allowing keys to be GC'd",
+                    "It is easier to iterate"
+                ],
+                "correctAnswer": "It prevents memory leaks by allowing keys to be GC'd",
+                "explanation": "WeakMap holds 'weak' references to keys, meaning it won't prevent the garbage collector from reclaiming the key if it's not referenced elsewhere."
+            }
+        ],
+        "challenge": {
+            "title": "Array Deduplicator",
+            "description": "Use a Set to return an array containing only the unique elements of the input array.",
+            "starterCode": "function dedupe(arr) {\n  // your code here\n}",
+            "testCases": [
+                {
+                    "input": "dedupe([1, 1, 2, 3, 3])",
+                    "expectedOutput": "[1, 2, 3]"
+                }
+            ],
+            "hints": [
+                "Return [...new Set(arr)]."
+            ]
+        },
+        "interviewQA": [
+            {
+                "question": "How is a Map different from a plain Object?",
+                "answer": "1. Maps allow any key type (Object, num, etc.); Objects only strings/symbols.\n2. Maps preserve order; Objects don't guarantee it.\n3. Maps have a .size property; Objects require Object.keys().length.\n4. Maps are optimized for frequent addition/removal."
+            }
+        ]
+    },
+    {
+        "topic": {
+            "id": 28,
+            "slug": "advanced-mechanics",
+            "title": "Advanced Mechanics",
+            "titleLong": "Iterators, Generators, Symbols, GC",
+            "description": "Grok the deep internals of the JS Engine and custom iteration",
+            "level": 7,
+            "difficulty": "Hard",
+            "category": "Modern JS",
+            "order_index": 28,
+            "prerequisite_topic_id": 27
+        },
+        "learn": {
+            "definition": "Level 7's final topic covers the engine-level concepts. Iterators and Generators allow for custom loop behavior and lazy evaluation. Symbols provide unique identifiers for object properties to prevent collisions. Garbage Collection (GC) is the automatic memory management process in V8, using the Mark-and-Sweep algorithm.",
+            "syntax": "// Generator\nfunction* count() {\n  yield 1;\n  yield 2;\n}\nconst gen = count();\n\n// Symbol\nconst HIDDEN = Symbol('private');\nobj[HIDDEN] = 'data';",
+            "keyPoints": [
+                "Iterators follow the protocol: { value, done }",
+                "Generators (function*) can pause execution with 'yield'",
+                "Symbols are guaranteed unique and semi-private",
+                "Garbage Collection uses 'reachability' to find unused memory",
+                "The Mark-and-Sweep algorithm starts from the 'root'"
+            ]
+        },
+        "examples": [
+            {
+                "title": "Lazy Infinite Sequence",
+                "code": "function* idGenerator() {\n  let id = 1;\n  while(true) yield id++;\n}\n\nconst ids = idGenerator();\nconsole.log(ids.next().value); // 1\nconsole.log(ids.next().value); // 2",
+                "explanation": "Generators allow creating infinite sequences that only calculate values when requested, saving memory.",
+                "difficulty": "Hard"
+            }
+        ],
+        "quiz": [
+            {
+                "id": "q1",
+                "question": "Which algorithm does the modern JS engine use for Garbage Collection?",
+                "type": "multiple-choice",
+                "options": [
+                    "Reference Counting",
+                    "Mark-and-Sweep",
+                    "Linear Scan",
+                    "Heap Dump"
+                ],
+                "correctAnswer": "Mark-and-Sweep",
+                "explanation": "Reference counting has issues with circular references; Mark-and-Sweep is the modern industry standard for V8."
+            }
+        ],
+        "challenge": {
+            "title": "The Step Generator",
+            "description": "Create a generator function range(start, end) that yields numbers from start to end.",
+            "starterCode": "function* range(start, end) {\n  // your code here\n}",
+            "testCases": [
+                {
+                    "input": "[...range(1, 3)]",
+                    "expectedOutput": "[1, 2, 3]"
+                }
+            ],
+            "hints": [
+                "Use a for loop and yield the current index."
+            ]
+        },
+        "interviewQA": [
+            {
+                "question": "What is the Mark-and-Sweep algorithm?",
+                "answer": "It's the GC process where the engine starting from 'roots' (global, local stack) 'marks' all reached objects. Any objects not marked are 'swept' (cleared from memory) because they are unreachable and thus unused."
+            }
+        ]
+    }
+]
