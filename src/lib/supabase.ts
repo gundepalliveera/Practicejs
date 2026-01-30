@@ -1,4 +1,5 @@
 import { createClient } from '@supabase/supabase-js'
+import { topicsData } from '@/data/topics'
 
 const rawSupabaseUrl = import.meta.env.VITE_SUPABASE_URL || ''
 const supabaseAnonKey = import.meta.env.VITE_SUPABASE_ANON_KEY || ''
@@ -6,6 +7,7 @@ const supabaseAnonKey = import.meta.env.VITE_SUPABASE_ANON_KEY || ''
 // Basic URL validation to prevent Supabase client from throwing on invalid placeholder strings
 const isValidUrl = (url: string) => {
     try {
+        if (!url || url.includes('your_supabase_project_url') || url.includes('placeholder')) return false;
         new URL(url);
         return true;
     } catch {
@@ -14,7 +16,16 @@ const isValidUrl = (url: string) => {
 };
 
 const supabaseUrl = isValidUrl(rawSupabaseUrl) ? rawSupabaseUrl : 'https://placeholder.supabase.co';
-export const supabase = createClient(supabaseUrl, supabaseAnonKey)
+
+// If in demo mode, create a proxy or a dummy client that doesn't attempt real connections
+// This prevents the "Failed to fetch" errors in the console
+export const supabase = (isValidUrl(rawSupabaseUrl) && supabaseAnonKey !== 'your_supabase_anon_key')
+    ? createClient(supabaseUrl, supabaseAnonKey)
+    : createClient('https://placeholder-project.supabase.co', 'placeholder-key', {
+        auth: { persistSession: false },
+        global: { fetch: (..._args) => Promise.reject(new Error('Supabase is in Demo Mode. Connect a real project to enable this feature.')) }
+    })
+
 
 const isDemoMode = !isValidUrl(rawSupabaseUrl);
 
@@ -116,7 +127,6 @@ export const db = {
     // Topics
     async getTopics() {
         if (isDemoMode) {
-            const { topicsData } = await import('@/data/topics');
             return { data: topicsData.map(t => t.topic), error: null };
         }
         const { data, error } = await supabase
@@ -128,7 +138,6 @@ export const db = {
 
     async getTopicBySlug(slug: string) {
         if (isDemoMode) {
-            const { topicsData } = await import('@/data/topics');
             const topicContent = topicsData.find(t => t.topic.slug === slug);
             return { data: topicContent ? topicContent.topic : null, error: null };
         }

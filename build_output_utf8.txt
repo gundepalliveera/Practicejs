@@ -1,0 +1,79 @@
+﻿
+> project2@0.0.0 build
+> tsc && vite build
+
+[36mvite v7.3.1 [32mbuilding client environment for production...[36m[39m
+transforming...
+[32mÔ£ô[39m 2267 modules transformed.
+node.exe : [33msrc/pages/
+CompilerPractice.tsx 
+(40:12): Use of eval in "s
+rc/pages/CompilerPractice.
+tsx" is strongly 
+discouraged as it poses 
+security risks and may 
+cause issues with 
+minification.[39m
+At C:\Program 
+Files\nodejs\npm.ps1:29 
+char:3
++   & $NODE_EXE 
+$NPM_CLI_JS $args
++   ~~~~~~~~~~~~~~~~~~~~~~
+~~~~~~~
+    + CategoryInfo        
+      : NotSpecified: (  
+  [33msrc/pages/...ific   
+ ation.[39m:String) [    
+], RemoteException
+    + FullyQualifiedError 
+   Id : NativeCommandErr  
+  or
+ 
+[33m[plugin 
+vite:reporter] 
+(!) C:/Users/veera/Downloa
+ds/projects/project2/src/d
+ata/topics.ts is 
+dynamically imported by C:
+/Users/veera/Downloads/pro
+jects/project2/src/lib/sup
+abase.ts, C:/Users/veera/D
+ownloads/projects/project2
+/src/lib/supabase.ts but 
+also statically imported 
+by C:/Users/veera/Download
+s/projects/project2/src/pa
+ges/Home.tsx, C:/Users/vee
+ra/Downloads/projects/proj
+ect2/src/pages/TopicDetail
+Page.tsx, C:/Users/veera/D
+ownloads/projects/project2
+/src/pages/Topics.tsx, 
+dynamic import will not 
+move module into another 
+chunk.
+[39m
+rendering chunks...
+computing gzip size...
+[2mdist/[22m[32mindex.html                 [39m[1m[2m  0.62 kB[22m[1m[22m[2m Ôöé gzip:   0.38 kB[22m
+[2mdist/[22m[35massets/index-DvdQWGH5.css  [39m[1m[2m 36.84 kB[22m[1m[22m[2m Ôöé gzip:   6.89 kB[22m
+[2mdist/[22m[36massets/index-kknCKHu-.js   [39m[1m[33m857.59 kB[39m[22m[2m Ôöé gzip: 248.28 kB[22m
+[33m
+(!) Some chunks are 
+larger than 500 kB after 
+minification. Consider:
+- Using dynamic import() 
+to code-split the 
+application
+- Use build.rollupOptions.
+output.manualChunks to 
+improve chunking: https://
+rollupjs.org/configuration
+-options/#output-manualchu
+nks
+- Adjust chunk size limit 
+for this warning via build
+.chunkSizeWarningLimit.[3
+9m
+[32mÔ£ô built in 7.18s[39m

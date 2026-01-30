@@ -37,7 +37,7 @@ console.log(greet("World"));`)
                 }).join(' '))
             }
 
-            eval(code)
+            new Function(code)()
 
             console.log = originalLog
             console.error = originalError

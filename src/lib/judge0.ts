@@ -7,6 +7,20 @@ const JUDGE0_API_HOST = import.meta.env.VITE_JUDGE0_API_HOST || 'https://judge0-
 const JAVASCRIPT_LANGUAGE_ID = 63
 
 export async function executeCode(code: string, stdin?: string): Promise<Judge0Result> {
+    // Fallback if no API key is provided
+    if (!JUDGE0_API_KEY || JUDGE0_API_KEY === 'your_judge0_api_key') {
+        const localResult = executeJavaScriptLocally(code, stdin);
+        return {
+            stdout: localResult.output,
+            stderr: localResult.error || null,
+            compile_output: null,
+            message: null,
+            status: { id: localResult.error ? 11 : 3, description: localResult.error ? 'Runtime Error' : 'Accepted' },
+            time: "0",
+            memory: 0
+        };
+    }
+
     try {
         // Create submission
         const submissionResponse = await fetch(`${JUDGE0_API_HOST}/submissions?base64_encoded=false&wait=true`, {
@@ -31,7 +45,17 @@ export async function executeCode(code: string, stdin?: string): Promise<Judge0R
         return result
     } catch (error) {
         console.error('Judge0 execution error:', error)
-        throw error
+        // Final fallback on network failure
+        const localResult = executeJavaScriptLocally(code, stdin);
+        return {
+            stdout: localResult.output,
+            stderr: localResult.error || null,
+            compile_output: null,
+            message: null,
+            status: { id: localResult.error ? 11 : 3, description: localResult.error ? 'Runtime Error' : 'Accepted' },
+            time: "0",
+            memory: 0
+        };
     }
 }
 
@@ -47,6 +71,11 @@ export async function runTestCases(code: string, testCases: TestCase[]): Promise
         error?: string
     }>
 }> {
+    // If no API key, use local testing immediately to avoid overhead
+    if (!JUDGE0_API_KEY || JUDGE0_API_KEY === 'your_judge0_api_key') {
+        return runTestCasesLocally(code, testCases);
+    }
+
     const results = []
     let passed = 0
     let failed = 0
