@@ -30,6 +30,7 @@ export interface TopicProgress {
     challenge_completed: boolean;
     interview_completed: boolean;
     overall_completed: boolean;
+    last_code?: string;
     last_accessed: string;
 }
 
@@ -39,9 +40,16 @@ export interface TopicWithProgress extends Topic {
     completionPercentage: number;
 }
 
+export interface LearnSubTopic {
+    title: string;
+    definition: string;
+    syntax?: string;
+}
+
 export interface LearnContent {
     definition: string;
     syntax: string;
+    subTopics?: LearnSubTopic[]; // For detailed breakdown
     keyPoints: string[];
 }
 
@@ -73,6 +81,7 @@ export interface CodeChallenge {
     starterCode: string;
     testCases: TestCase[];
     hints?: string[];
+    solution?: string;
 }
 
 export interface InterviewQA {
@@ -85,7 +94,12 @@ export interface TopicContent {
     learn: LearnContent;
     examples: CodeExample[];
     quiz: QuizQuestion[];
-    challenge: CodeChallenge;
+    challenge?: CodeChallenge; // Singular
+    challenges?: {
+        easy: CodeChallenge;
+        medium: CodeChallenge;
+        hard: CodeChallenge;
+    };
     interviewQA: InterviewQA[];
 }
 

@@ -9,7 +9,7 @@ const JAVASCRIPT_LANGUAGE_ID = 63
 export async function executeCode(code: string, stdin?: string): Promise<Judge0Result> {
     // Fallback if no API key is provided
     if (!JUDGE0_API_KEY || JUDGE0_API_KEY === 'your_judge0_api_key') {
-        const localResult = executeJavaScriptLocally(code, stdin);
+        const localResult = await executeJavaScriptLocally(code, stdin);
         return {
             stdout: localResult.output,
             stderr: localResult.error || null,
@@ -46,7 +46,7 @@ export async function executeCode(code: string, stdin?: string): Promise<Judge0R
     } catch (error) {
         console.error('Judge0 execution error:', error)
         // Final fallback on network failure
-        const localResult = executeJavaScriptLocally(code, stdin);
+        const localResult = await executeJavaScriptLocally(code, stdin);
         return {
             stdout: localResult.output,
             stderr: localResult.error || null,
@@ -120,38 +120,47 @@ export async function runTestCases(code: string, testCases: TestCase[]): Promise
 }
 
 // Client-side JavaScript execution (fallback when Judge0 is not available)
-export function executeJavaScriptLocally(code: string, input?: string): {
+export async function executeJavaScriptLocally(code: string, input?: string): Promise<{
     output: string
     error?: string
-} {
+}> {
+    const originalLog = console.log
+    const logs: string[] = []
     try {
         // Capture console.log output
-        const logs: string[] = []
-        const originalLog = console.log
         console.log = (...args: any[]) => {
             logs.push(args.map(arg => String(arg)).join(' '))
         }
 
         // Create a function from the code and execute it
-        const func = new Function('input', `
-      ${code}
-      ${input ? `\nconst input = ${JSON.stringify(input)};` : ''}
-    `)
+        // We use eval(${JSON.stringify(input)}) to execute the input string as code.
+        // This supports multi-statement inputs (e.g. "const a=1; fn(a)") and returns the last statement's value.
+        const func = new Function(`
+          ${code}
+          ${input ? `return eval(${JSON.stringify(input)});` : ''}
+        `)
 
-        func(input)
+        const evalResult = func()
 
-        // Restore console.log
-        console.log = originalLog
+        // Wait for potential async operations (setTimeout, promises) to complete
+        await new Promise(resolve => setTimeout(resolve, 200))
+
+        let finalOutput = logs.join('\n')
+        if (input && evalResult !== undefined) {
+            finalOutput = String(evalResult)
+        }
 
         return {
-            output: logs.join('\n'),
+            output: finalOutput,
         }
     } catch (error) {
-        console.log = console.log
         return {
-            output: '',
+            output: logs.join('\n'), // Include partial logs before error
             error: error instanceof Error ? error.message : 'Unknown error',
         }
+    } finally {
+        // Ensure console.log is restored even on error
+        console.log = originalLog
     }
 }
 
@@ -173,7 +182,7 @@ export async function runTestCasesLocally(code: string, testCases: TestCase[]): 
 
     for (let i = 0; i < testCases.length; i++) {
         const testCase = testCases[i]
-        const result = executeJavaScriptLocally(code, testCase.input)
+        const result = await executeJavaScriptLocally(code, testCase.input)
 
         const actualOutput = result.output.trim()
         const expectedOutput = testCase.expectedOutput.trim()

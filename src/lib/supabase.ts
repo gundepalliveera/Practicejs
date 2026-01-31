@@ -27,7 +27,7 @@ export const supabase = (isValidUrl(rawSupabaseUrl) && supabaseAnonKey !== 'your
     })
 
 
-const isDemoMode = !isValidUrl(rawSupabaseUrl);
+export const isDemoMode = !isValidUrl(rawSupabaseUrl);
 
 // Browser Storage Helpers for Demo Mode
 const storage = {
@@ -73,7 +73,13 @@ export const authHelpers = {
 
     async signIn(email: string, password: string) {
         if (isDemoMode) {
-            const user = storage.get('user') || { id: 'demo-user', email, created_at: new Date().toISOString() };
+            const user = storage.get('user') || {
+                id: 'demo-user',
+                email,
+                full_name: 'Demo User',
+                created_at: new Date().toISOString()
+            };
+            storage.set('user', user);
             return {
                 data: {
                     user,
@@ -101,20 +107,25 @@ export const authHelpers = {
     },
 
     async signOut() {
-        if (isDemoMode) return { error: null };
+        if (isDemoMode) {
+            storage.set('user', null);
+            return { error: null };
+        }
         const { error } = await supabase.auth.signOut()
         return { error }
     },
 
     async getCurrentUser() {
-        if (isDemoMode) return storage.get('user');
+        if (isDemoMode) {
+            return storage.get('user');
+        }
         const { data: { user } } = await supabase.auth.getUser()
         return user
     },
 
     async getSession() {
         if (isDemoMode) {
-            const user = storage.get('user');
+            const user = await this.getCurrentUser();
             return user ? { access_token: 'demo-token', user } : null;
         }
         const { data: { session } } = await supabase.auth.getSession()
@@ -153,6 +164,7 @@ export const db = {
     async getTopicProgress(userId: string) {
         if (isDemoMode) {
             const progress = storage.get(`progress_${userId}`) || [];
+            console.log(`[STORAGE] Fetched progress for user ${userId}:`, progress);
             return { data: progress, error: null };
         }
         const { data, error } = await supabase
@@ -164,6 +176,7 @@ export const db = {
 
     async updateTopicProgress(userId: string, topicId: number, updates: Partial<any>) {
         if (isDemoMode) {
+            console.log(`[STORAGE] Updating progress for user ${userId}, topic ${topicId}:`, updates);
             const allProgress = storage.get(`progress_${userId}`) || [];
             const index = allProgress.findIndex((p: any) => p.topic_id === topicId);
 

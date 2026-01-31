@@ -1,5 +1,5 @@
-import { useNavigate } from 'react-router-dom'
 import { motion } from 'framer-motion'
+import { useNavigate } from 'react-router-dom'
 import { BookOpen, Code, Trophy, TrendingUp } from 'lucide-react'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
@@ -9,8 +9,7 @@ import { topicsData } from '@/data/topics'
 
 export default function Home() {
     const navigate = useNavigate()
-    const { user } = useAuthStore()
-    const { topicProgress, streak } = useAuthStore()
+    const { user, topicProgress, streak } = useAuthStore()
 
     const completedTopics = topicProgress.filter(p => p.overall_completed).length
     const totalTopics = topicsData.length
@@ -37,14 +36,10 @@ export default function Home() {
                 <div>
                     <h1 className="text-3xl font-bold tracking-tight font-heading">Welcome to the <span className="text-primary italic">JavaScript Workspace.</span> 🚀</h1>
                     <p className="text-muted-foreground mt-2 font-medium font-sans">
-                        {user ? 'Continue your journey to master JavaScript concepts.' : 'Sign in to unlock the roadmap and start your JavaScript mastery journey.'}
+                        {user ? 'Continue your journey to master JavaScript concepts.' : 'Sign in to track your progress and start your JavaScript mastery journey.'}
                     </p>
                 </div>
-                {!user && (
-                    <Button onClick={() => navigate('/login')} variant="outline" className="font-bold uppercase tracking-wider border-primary text-primary hover:bg-primary hover:text-primary-foreground font-sans">
-                        Join to Unlock All Content
-                    </Button>
-                )}
+
             </motion.div>
 
             {/* Stats Grid */}
@@ -85,7 +80,7 @@ export default function Home() {
                         <CardHeader>
                             <CardTitle className="tracking-tight font-bold font-heading">Your Learning Progress</CardTitle>
                             <CardDescription className="font-medium font-sans">
-                                Complete topics to unlock new levels and challenges
+                                Complete topics and challenges to master JavaScript
                             </CardDescription>
                         </CardHeader>
                         <CardContent className="space-y-4 font-sans">

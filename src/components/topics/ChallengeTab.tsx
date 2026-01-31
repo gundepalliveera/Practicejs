@@ -1,28 +1,77 @@
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import Editor from '@monaco-editor/react'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
 import type { CodeChallenge } from '@/types'
-import { Play, Send, CheckCircle2, XCircle } from 'lucide-react'
+import { Play, Send, CheckCircle2, XCircle, Eye, Trophy, Loader2 } from 'lucide-react'
 import { runTestCasesLocally } from '@/lib/judge0'
 import { useThemeStore } from '@/store/themeStore'
 import { useAuthStore } from '@/store/authStore'
 import { db } from '@/lib/supabase'
 import toast from 'react-hot-toast'
+import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs'
 
 interface ChallengeTabProps {
-    challenge: CodeChallenge
+    challenges?: {
+        easy: CodeChallenge;
+        medium: CodeChallenge;
+        hard: CodeChallenge;
+    };
+    challenge?: CodeChallenge; // Backward compatibility
     topicId: number
 }
 
-export default function ChallengeTab({ challenge, topicId }: ChallengeTabProps) {
+export default function ChallengeTab({ challenges, challenge: legacyChallenge, topicId }: ChallengeTabProps) {
     const theme = useThemeStore((state) => state.theme)
-    const { user, updateTopicProgress, updateStreak } = useAuthStore()
-    const [code, setCode] = useState(challenge.starterCode)
+    const { user, topicProgress, updateTopicProgress, updateStreak } = useAuthStore()
+    const progress = topicProgress.find(p => p.topic_id === topicId)
+    const isCompleted = progress?.challenge_completed || false
+
+    const [difficulty, setDifficulty] = useState<'easy' | 'medium' | 'hard'>('easy')
+
+    // Determine current challenge based on props and selected difficulty
+    const currentChallenge = challenges ? challenges[difficulty] : legacyChallenge
+
+    const [code, setCode] = useState(currentChallenge?.starterCode || '')
+    const [isLoaded, setIsLoaded] = useState(false)
     const [output, setOutput] = useState('')
     const [testResults, setTestResults] = useState<any>(null)
     const [isRunning, setIsRunning] = useState(false)
+    const [revealedHints, setRevealedHints] = useState<string[]>([])
+
+    // reset state when challenge changes
+    useEffect(() => {
+        if (currentChallenge) {
+            setCode(currentChallenge.starterCode)
+            setTestResults(null)
+            setOutput('')
+            setRevealedHints([])
+            setIsLoaded(false)
+        }
+    }, [currentChallenge, difficulty])
+
+    useEffect(() => {
+        // Force load saved code on first mount if progress is available
+        // Note: simplified logic here, ideally we'd save code per difficulty
+        if (progress?.last_code && !isLoaded) {
+            // Only load if it looks like it matches the current challenge context (optional heuristic)
+            // For now, we'll just respect the starter code reset above unless we want persistent user code per difficulty
+            // setCode(progress.last_code) 
+            setIsLoaded(true)
+        } else if (progress && !isLoaded) {
+            setIsLoaded(true)
+        }
+    }, [progress, isLoaded])
+
+    if (!currentChallenge) {
+        return (
+            <div className="flex flex-col items-center justify-center p-12 text-center text-muted-foreground">
+                <Trophy className="h-12 w-12 mb-4 opacity-20" />
+                <p>No challenge available for this topic yet.</p>
+            </div>
+        )
+    }
 
     const handleRun = async () => {
         setIsRunning(true)
@@ -36,12 +85,39 @@ export default function ChallengeTab({ challenge, topicId }: ChallengeTabProps) 
                 logs.push(args.map(arg => String(arg)).join(' '))
             }
 
+            // Append the first test case logger to ensure users see something
+            // This helps when they define a function but don't call it
+            const firstTestCase = currentChallenge.testCases[0]
+            const enhancedCode = `
+                ${code}
+                
+                // --- Auto-generated Test Run ---
+                try {
+                    console.log('--- Sample Test Case ---');
+                    console.log('Input: ' + ${JSON.stringify(firstTestCase.input)});
+                    
+                    // Execute input using eval to handle multi-statement inputs and capture result
+                    const result = eval(${JSON.stringify(firstTestCase.input)});
+                    console.log('Output:', result);
+                } catch (e) {
+                   // Ignore auto-run errors if the user code itself fails
+                }
+            `
+
             // Using Function constructor instead of eval for slightly better safety
-            new Function(code)()
+            new Function(enhancedCode)()
+
+            // Wait for potential async logs (like setTimeout)
+            await new Promise(resolve => setTimeout(resolve, 300))
 
             console.log = originalLog
             setOutput(logs.join('\n') || 'No output (Check console logs or return value)')
             toast.success('Code executed successfully')
+
+            // Auto-save code on run
+            if (user) {
+                await updateTopicProgress(topicId, { last_code: code })
+            }
         } catch (error: any) {
             setOutput(`Error: ${error.message}`)
             toast.error('Execution failed')
@@ -56,7 +132,7 @@ export default function ChallengeTab({ challenge, topicId }: ChallengeTabProps) 
         setTestResults(null)
 
         try {
-            const results = await runTestCasesLocally(code, challenge.testCases)
+            const results = await runTestCasesLocally(code, currentChallenge.testCases)
             setTestResults(results)
 
             const passedAll = results.failed === 0
@@ -64,15 +140,20 @@ export default function ChallengeTab({ challenge, topicId }: ChallengeTabProps) 
             // Save submission to DB
             await db.saveCodeSubmission(user.id, topicId, code, results.results, passedAll)
 
+            // Persistence: Always save the last code and update completion status
+            // Note: Currently tracking overall challenge completion, not per difficulty
+            await updateTopicProgress(topicId, {
+                challenge_completed: isCompleted || passedAll,
+                last_code: code
+            })
+
             if (passedAll) {
                 toast.success('All test cases passed! 🎉')
-                await updateTopicProgress(topicId, { challenge_completed: true })
+                await updateStreak()
             } else {
                 toast.error(`${results.failed} test case(s) failed. Keep debugging!`)
             }
 
-            // Update streak on any submission attempt
-            await updateStreak()
         } catch (error: any) {
             console.error('Submission failed:', error)
             toast.error('Failed to run test cases')
@@ -83,17 +164,37 @@ export default function ChallengeTab({ challenge, topicId }: ChallengeTabProps) 
 
     return (
         <div className="space-y-6">
+            {challenges && (
+                <div className="flex justify-center">
+                    <Tabs value={difficulty} onValueChange={(v) => setDifficulty(v as any)} className="w-[400px]">
+                        <TabsList className="grid w-full grid-cols-3">
+                            <TabsTrigger value="easy" className="data-[state=active]:bg-green-500/10 data-[state=active]:text-green-600">Easy</TabsTrigger>
+                            <TabsTrigger value="medium" className="data-[state=active]:bg-yellow-500/10 data-[state=active]:text-yellow-600">Medium</TabsTrigger>
+                            <TabsTrigger value="hard" className="data-[state=active]:bg-red-500/10 data-[state=active]:text-red-600">Hard</TabsTrigger>
+                        </TabsList>
+                    </Tabs>
+                </div>
+            )}
+
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
                 {/* Left Side: Description & Examples */}
                 <div className="space-y-6">
                     <Card className="h-full">
                         <CardHeader>
-                            <CardTitle className="flex items-center gap-2">
-                                <span className="p-2 bg-primary/10 rounded-lg">🚀</span>
-                                {challenge.title}
+                            <CardTitle className="flex items-center justify-between gap-2">
+                                <div className="flex items-center gap-2">
+                                    <span className="p-2 bg-primary/10 rounded-lg">🚀</span>
+                                    {currentChallenge.title}
+                                </div>
+                                {isCompleted && (
+                                    <div className="flex items-center gap-1.5 text-xs font-bold text-green-600 bg-green-500/10 px-2 py-1 rounded-md border border-green-500/20">
+                                        <CheckCircle2 className="h-3.5 w-3.5" />
+                                        Task Solved
+                                    </div>
+                                )}
                             </CardTitle>
                             <CardDescription className="text-sm leading-relaxed">
-                                {challenge.description}
+                                {currentChallenge.description}
                             </CardDescription>
                         </CardHeader>
                         <CardContent className="space-y-6">
@@ -104,7 +205,7 @@ export default function ChallengeTab({ challenge, topicId }: ChallengeTabProps) 
                                     Test Cases
                                 </h4>
                                 <div className="space-y-3">
-                                    {challenge.testCases
+                                    {currentChallenge.testCases
                                         .filter((tc) => !tc.isHidden)
                                         .map((tc, index) => (
                                             <div key={index} className="bg-muted/50 border border-border/50 p-3 rounded-lg text-sm font-mono overflow-x-auto">
@@ -121,22 +222,53 @@ export default function ChallengeTab({ challenge, topicId }: ChallengeTabProps) 
                                 </div>
                             </div>
 
-                            {/* Hints */}
-                            {challenge.hints && challenge.hints.length > 0 && (
-                                <div className="pt-4 border-t">
-                                    <details className="group">
-                                        <summary className="cursor-pointer font-bold text-sm text-primary flex items-center gap-2">
-                                            <span className="group-open:rotate-90 transition-transform">▶</span>
-                                            Need a hint?
-                                        </summary>
-                                        <div className="mt-3 space-y-2 bg-yellow-500/5 p-3 rounded-lg border border-yellow-500/20">
-                                            {challenge.hints.map((hint, index) => (
-                                                <p key={index} className="text-sm text-muted-foreground/90 italic">
-                                                    • {hint}
-                                                </p>
-                                            ))}
-                                        </div>
-                                    </details>
+                            {/* Hints & Solution Buttons */}
+                            <div className="flex flex-wrap gap-3 pt-4 border-t">
+                                {currentChallenge.hints && currentChallenge.hints.length > 0 && (
+                                    <Button
+                                        variant="outline"
+                                        size="sm"
+                                        className="h-8 border-yellow-500/50 text-yellow-600 dark:text-yellow-400 hover:bg-yellow-500/10"
+                                        onClick={() => {
+                                            const nextHintIndex = currentChallenge.hints!.findIndex(h => !revealedHints.includes(h));
+                                            if (nextHintIndex !== -1) {
+                                                setRevealedHints([...revealedHints, currentChallenge.hints![nextHintIndex]]);
+                                            } else {
+                                                toast.success("All hints revealed!");
+                                            }
+                                        }}
+                                    >
+                                        <span className="mr-1.5">💡</span>
+                                        {revealedHints.length === 0 ? "Get Hint" : "Next Hint"}
+                                    </Button>
+                                )}
+
+                                {currentChallenge.solution && (
+                                    <Button
+                                        variant="outline"
+                                        size="sm"
+                                        className="h-8 border-green-500/50 text-green-600 dark:text-green-400 hover:bg-green-500/10"
+                                        onClick={() => {
+                                            if (window.confirm("Show the solution? This will overwrite your current code.")) {
+                                                setCode(currentChallenge.solution!);
+                                                toast.success("Solution loaded! Click Run to test it.");
+                                            }
+                                        }}
+                                    >
+                                        <Eye className="h-3.5 w-3.5 mr-1.5" />
+                                        Show Answer
+                                    </Button>
+                                )}
+                            </div>
+
+                            {revealedHints.length > 0 && (
+                                <div className="space-y-2 bg-yellow-500/5 p-3 rounded-lg border border-yellow-500/20">
+                                    {revealedHints.map((hint, index) => (
+                                        <p key={index} className="text-sm text-muted-foreground/90 italic flex gap-2">
+                                            <span className="text-yellow-500 font-bold">•</span>
+                                            {hint}
+                                        </p>
+                                    ))}
                                 </div>
                             )}
                         </CardContent>
@@ -147,26 +279,48 @@ export default function ChallengeTab({ challenge, topicId }: ChallengeTabProps) 
                 <div className="space-y-6">
                     <Card className="overflow-hidden border-2 border-primary/10">
                         <div className="bg-muted/50 p-2 flex items-center justify-between border-b px-4">
-                            <span className="text-xs font-bold uppercase tracking-widest text-muted-foreground">JavaScript</span>
+                            <div className="flex items-center gap-2">
+                                <span className="text-xs font-bold uppercase tracking-widest text-muted-foreground mr-2">JavaScript</span>
+                                {isCompleted && (
+                                    <Badge variant="outline" className="bg-green-500/10 text-green-600 border-green-500/20 text-[10px] py-0 h-5 font-bold flex items-center gap-1">
+                                        <CheckCircle2 className="h-3 w-3" />
+                                        PASSED
+                                    </Badge>
+                                )}
+                            </div>
                             <div className="flex gap-2">
                                 <Button
                                     onClick={handleRun}
-                                    disabled={isRunning}
+                                    disabled={isRunning || !user}
                                     variant="ghost"
                                     size="sm"
-                                    className="h-8 hover:bg-primary/10 hover:text-primary"
+                                    className="h-8 hover:bg-primary/10 hover:text-primary font-bold text-xs"
                                 >
                                     <Play className="h-3.5 w-3.5 mr-1.5" />
                                     Run
                                 </Button>
                                 <Button
                                     onClick={handleSubmit}
-                                    disabled={isRunning}
+                                    disabled={isRunning || !user}
                                     size="sm"
-                                    className="h-8 bg-primary hover:bg-primary/90"
+                                    className={`h-8 transition-all font-bold text-xs ${testResults?.failed === 0 ? 'bg-green-600 hover:bg-green-700 shadow-md' : 'bg-primary hover:bg-primary/90'}`}
                                 >
-                                    <Send className="h-3.5 w-3.5 mr-1.5" />
-                                    Submit
+                                    {isRunning ? (
+                                        <>
+                                            <Loader2 className="h-3.5 w-3.5 mr-1.5 animate-spin" />
+                                            Submitting...
+                                        </>
+                                    ) : testResults?.failed === 0 ? (
+                                        <>
+                                            <CheckCircle2 className="h-3.5 w-3.5 mr-1.5" />
+                                            Passed
+                                        </>
+                                    ) : (
+                                        <>
+                                            <Send className="h-3.5 w-3.5 mr-1.5" />
+                                            {isCompleted ? 'Re-submit' : 'Submit'}
+                                        </>
+                                    )}
                                 </Button>
                             </div>
                         </div>

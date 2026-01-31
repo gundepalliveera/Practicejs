@@ -1,10 +1,10 @@
 import { motion } from 'framer-motion'
-import { Lock, CheckCircle2 } from 'lucide-react'
 import { useNavigate } from 'react-router-dom'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
 import { Progress } from '@/components/ui/progress'
 import { Button } from '@/components/ui/button'
+import { CheckCircle2 } from 'lucide-react'
 import { topicsData } from '@/data/topics'
 import { getDifficultyColor } from '@/lib/utils'
 import { useAuthStore } from '@/store/authStore'
@@ -76,11 +76,8 @@ export default function Topics() {
                         {topicsByLevel[level].map((topicContent, topicIndex) => {
                             const { topic } = topicContent
 
-                            // A topic is unlocked if:
-                            // 1. User is logged in AND:
-                            //    a. It has no prerequisite
-                            //    b. Its prerequisite is completed
-                            const isUnlocked = !!user && (!topic.prerequisite_topic_id || isCompleted(topic.prerequisite_topic_id))
+                            // Topics require authentication
+                            const isUnlocked = !!user
 
                             // Find progress for this specific topic
                             const progress = topicProgress.find(p => p.topic_id === topic.id)
@@ -114,20 +111,15 @@ export default function Topics() {
                                             }`}
                                         onClick={() => isUnlocked && navigate(`/topics/${topic.slug}`)}
                                     >
-                                        {/* Lock Icon */}
-                                        {!isUnlocked && (
-                                            <div className="absolute top-4 right-4 z-10">
-                                                <Lock className="h-4 w-4 text-muted-foreground" />
-                                            </div>
-                                        )}
+
 
                                         <CardHeader>
                                             <div className="flex items-start justify-between">
                                                 <div className="flex-1">
-                                                    <CardTitle className="text-lg flex items-center gap-2">
-                                                        {topic.title}
-                                                        {isCompleted(topic.id) && (
-                                                            <CheckCircle2 className="h-4 w-4 text-green-500" />
+                                                    <CardTitle className="text-lg flex items-center justify-between gap-2">
+                                                        <span>{topic.title}</span>
+                                                        {completionPercentage === 100 && (
+                                                            <CheckCircle2 className="h-5 w-5 text-green-500 fill-green-500/10" />
                                                         )}
                                                     </CardTitle>
                                                     <CardDescription className="mt-2 line-clamp-2">
@@ -154,22 +146,23 @@ export default function Topics() {
                                                             {completionPercentage}%
                                                         </span>
                                                     </div>
-                                                    <Progress value={completionPercentage} className="h-1.5" />
+                                                    <Progress
+                                                        value={completionPercentage}
+                                                        className="h-1.5"
+                                                        indicatorClassName={isCompleted(topic.id) ? 'bg-green-500 shadow-[0_0_8px_rgba(34,197,94,0.4)]' : ''}
+                                                    />
                                                 </div>
 
                                                 <Button
                                                     className="w-full mt-4"
-                                                    disabled={!isUnlocked}
                                                     variant={isUnlocked ? 'default' : 'outline'}
                                                     size="sm"
                                                 >
-                                                    {!isUnlocked
-                                                        ? 'Locked'
-                                                        : completionPercentage === 0
-                                                            ? 'Start Learning'
-                                                            : completionPercentage === 100
-                                                                ? 'Review'
-                                                                : 'Continue'}
+                                                    {completionPercentage === 0
+                                                        ? 'Start Learning'
+                                                        : completionPercentage === 100
+                                                            ? 'Review'
+                                                            : 'Continue'}
                                                 </Button>
                                             </CardContent>
                                         </div>

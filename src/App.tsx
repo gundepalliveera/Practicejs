@@ -1,5 +1,5 @@
 import { useEffect } from 'react'
-import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom'
+import { BrowserRouter, Routes, Route } from 'react-router-dom'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { Toaster } from 'react-hot-toast'
 import { useAuthStore } from './store/authStore'
@@ -19,27 +19,31 @@ import Profile from '@/pages/Profile'
 import MainLayout from '@/components/layout/MainLayout'
 import ProtectedRoute from '@/components/layout/ProtectedRoute'
 
-const queryClient = new QueryClient({
-    defaultOptions: {
-        queries: {
-            refetchOnWindowFocus: false,
-            retry: 1,
-            staleTime: 5 * 60 * 1000, // 5 minutes
-        },
-    },
-})
+const queryClient = new QueryClient();
 
 function App() {
     const initialize = useAuthStore((state) => state.initialize)
     const isLoading = useAuthStore((state) => state.isLoading)
     const theme = useThemeStore((state) => state.theme)
 
+    console.log('App Rendering - isLoading:', isLoading);
+
     useEffect(() => {
+        console.log('App Mounting - Initializing Auth...');
         initialize()
+
+        // Safety timeout: If still loading after 5s, force it to false
+        const timer = setTimeout(() => {
+            if (useAuthStore.getState().isLoading) {
+                console.warn('Safety timeout triggered!');
+                useAuthStore.setState({ isLoading: false });
+            }
+        }, 5000);
+
+        return () => clearTimeout(timer);
     }, [initialize])
 
     useEffect(() => {
-        // Apply theme on mount
         if (theme === 'dark') {
             document.documentElement.classList.add('dark')
         } else {
@@ -49,10 +53,10 @@ function App() {
 
     if (isLoading) {
         return (
-            <div className="flex h-screen items-center justify-center bg-background">
+            <div className="flex h-screen items-center justify-center bg-[#0A0A0A]">
                 <div className="text-center">
                     <div className="mb-4 h-12 w-12 animate-spin rounded-full border-4 border-primary border-t-transparent mx-auto"></div>
-                    <p className="text-muted-foreground">Loading...</p>
+                    <p className="text-zinc-400 font-medium">Booting Platform...</p>
                 </div>
             </div>
         )
@@ -60,10 +64,12 @@ function App() {
 
     return (
         <QueryClientProvider client={queryClient}>
+            <div className="fixed bottom-0 right-0 bg-black/80 text-white z-[9999] p-2 text-[10px] font-mono border border-white/10 rounded-tl-lg pointer-events-none">
+                ENV: {import.meta.env.MODE} | AUTH: {useAuthStore.getState().isAuthenticated ? 'YES' : 'NO'}
+            </div>
             <BrowserRouter>
                 <Routes>
                     <Route path="/login" element={<Login />} />
-
                     <Route element={<MainLayout />}>
                         <Route path="/" element={<Home />} />
                         <Route path="/topics" element={<ProtectedRoute><Topics /></ProtectedRoute>} />
@@ -73,22 +79,9 @@ function App() {
                         <Route path="/resources" element={<ProtectedRoute><InterviewResources /></ProtectedRoute>} />
                         <Route path="/profile" element={<ProtectedRoute><Profile /></ProtectedRoute>} />
                     </Route>
-
-                    <Route path="*" element={<Navigate to="/" replace />} />
                 </Routes>
             </BrowserRouter>
-
-            <Toaster
-                position="top-right"
-                toastOptions={{
-                    duration: 3000,
-                    style: {
-                        background: 'hsl(var(--card))',
-                        color: 'hsl(var(--card-foreground))',
-                        border: '1px solid hsl(var(--border))',
-                    },
-                }}
-            />
+            <Toaster position="top-right" />
         </QueryClientProvider>
     )
 }

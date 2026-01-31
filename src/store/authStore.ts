@@ -1,6 +1,6 @@
 import { create } from 'zustand'
 import type { User, TopicProgress, Streak } from '@/types'
-import { supabase, authHelpers, db } from '@/lib/supabase'
+import { supabase, authHelpers, db, isDemoMode } from '@/lib/supabase'
 
 interface AuthState {
     user: User | null
@@ -14,6 +14,7 @@ interface AuthState {
     signOut: () => Promise<void>
     updateProfile: (updates: { full_name?: string, bio?: string, avatar_url?: string }) => Promise<{ error: any }>
     initialize: () => Promise<void>
+    fetchUserData: (userId: string) => Promise<void>
     updateTopicProgress: (topicId: number, updates: Partial<TopicProgress>) => Promise<void>
     refreshProgress: () => Promise<void>
     updateStreak: () => Promise<void>
@@ -30,15 +31,20 @@ export const useAuthStore = create<AuthState>((set) => ({
     signIn: async (email: string, password: string) => {
         const { data, error } = await authHelpers.signIn(email, password)
         if (data?.user) {
+            const user = {
+                ...data.user,
+                full_name: (data.user as any).user_metadata?.full_name || (data.user as any).full_name,
+                bio: (data.user as any).user_metadata?.bio || (data.user as any).bio
+            } as User
+
             set({
-                user: {
-                    ...data.user,
-                    full_name: (data.user as any).user_metadata?.full_name || (data.user as any).full_name,
-                    bio: (data.user as any).user_metadata?.bio || (data.user as any).bio
-                } as User,
+                user,
                 session: data.session,
                 isAuthenticated: true,
             })
+
+            // Fetch their existing data immediately after sign in
+            await useAuthStore.getState().fetchUserData(data.user.id)
         }
         return { error }
     },
@@ -46,15 +52,20 @@ export const useAuthStore = create<AuthState>((set) => ({
     signUp: async (email: string, password: string, fullName?: string) => {
         const { data, error } = await authHelpers.signUp(email, password, fullName)
         if (data?.user) {
+            const user = {
+                ...data.user,
+                full_name: (data.user as any).user_metadata?.full_name || (data.user as any).full_name,
+                bio: (data.user as any).user_metadata?.bio || (data.user as any).bio
+            } as User
+
             set({
-                user: {
-                    ...data.user,
-                    full_name: (data.user as any).user_metadata?.full_name || (data.user as any).full_name,
-                    bio: (data.user as any).user_metadata?.bio || (data.user as any).bio
-                } as User,
+                user,
                 session: data.session,
                 isAuthenticated: true,
             })
+
+            // New users won't have data, but this ensures consistent state
+            await useAuthStore.getState().fetchUserData(data.user.id)
         }
         return { error }
     },
@@ -94,19 +105,19 @@ export const useAuthStore = create<AuthState>((set) => ({
             const user = await authHelpers.getCurrentUser()
 
             if (user) {
-                const { data: progress } = await db.getTopicProgress(user.id)
-                const { data: streak } = await db.getStreak(user.id)
+                const finishedUser = {
+                    ...user,
+                    full_name: (user as any).user_metadata?.full_name || (user as any).full_name,
+                    bio: (user as any).user_metadata?.bio || (user as any).bio
+                } as User
+
+                // Fetch progress and streak FIRST
+                await useAuthStore.getState().fetchUserData(user.id)
 
                 set({
-                    user: {
-                        ...user,
-                        full_name: (user as any).user_metadata?.full_name || (user as any).full_name,
-                        bio: (user as any).user_metadata?.bio || (user as any).bio
-                    } as User,
+                    user: finishedUser,
                     session,
                     isAuthenticated: true,
-                    topicProgress: progress || [],
-                    streak: streak || null,
                     isLoading: false,
                 })
             } else {
@@ -118,32 +129,32 @@ export const useAuthStore = create<AuthState>((set) => ({
                 })
             }
 
-            // Listen for auth changes
-            supabase.auth.onAuthStateChange(async (_event, session) => {
-                if (session?.user) {
-                    const { data: progress } = await db.getTopicProgress(session.user.id)
-                    const { data: streak } = await db.getStreak(session.user.id)
-                    set({
-                        user: {
-                            ...session.user,
-                            full_name: (session.user as any).user_metadata?.full_name || (session.user as any).full_name,
-                            bio: (session.user as any).user_metadata?.bio || (session.user as any).bio
-                        } as User,
-                        session,
-                        isAuthenticated: true,
-                        topicProgress: progress || [],
-                        streak: streak || null
-                    })
-                } else {
-                    set({
-                        user: null,
-                        session: null,
-                        isAuthenticated: false,
-                        topicProgress: [],
-                        streak: null
-                    })
-                }
-            })
+            // Listen for auth changes (Skip in Demo Mode to prevent resetting manual state)
+            if (!isDemoMode) {
+                supabase.auth.onAuthStateChange(async (event, session) => {
+                    console.log('Auth event:', event)
+                    if (session?.user) {
+                        set({
+                            user: {
+                                ...session.user,
+                                full_name: (session.user as any).user_metadata?.full_name || (session.user as any).full_name,
+                                bio: (session.user as any).user_metadata?.bio || (session.user as any).bio
+                            } as User,
+                            session,
+                            isAuthenticated: true,
+                        })
+                        await useAuthStore.getState().fetchUserData(session.user.id)
+                    } else if (event === 'SIGNED_OUT') {
+                        set({
+                            user: null,
+                            session: null,
+                            isAuthenticated: false,
+                            topicProgress: [],
+                            streak: null
+                        })
+                    }
+                })
+            }
             console.log('Auth Store initialized successfully.')
         } catch (error) {
             console.error('Failed to initialize auth store:', error)
@@ -155,6 +166,20 @@ export const useAuthStore = create<AuthState>((set) => ({
                 topicProgress: [],
                 streak: null
             })
+        }
+    },
+
+    fetchUserData: async (userId: string) => {
+        try {
+            const { data: progress } = await db.getTopicProgress(userId)
+            const { data: streak } = await db.getStreak(userId)
+
+            set({
+                topicProgress: progress || [],
+                streak: streak || null
+            })
+        } catch (error) {
+            console.error('Failed to fetch user data:', error)
         }
     },
 
@@ -180,16 +205,18 @@ export const useAuthStore = create<AuthState>((set) => ({
             quiz_completed: current?.quiz_completed || false,
             challenge_completed: current?.challenge_completed || false,
             interview_completed: current?.interview_completed || false,
+            last_code: current?.last_code,
             ...updates
         }
 
         // Determine if overall is completed (all 5 sections)
+        // We ensure they are strictly true booleans
         const overall_completed =
-            merged.learn_completed &&
-            merged.examples_completed &&
-            merged.quiz_completed &&
-            merged.challenge_completed &&
-            merged.interview_completed
+            Boolean(merged.learn_completed) &&
+            Boolean(merged.examples_completed) &&
+            Boolean(merged.quiz_completed) &&
+            Boolean(merged.challenge_completed) &&
+            Boolean(merged.interview_completed)
 
         const { data, error } = await db.updateTopicProgress(user.id, topicId, {
             ...updates,

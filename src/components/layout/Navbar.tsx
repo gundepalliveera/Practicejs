@@ -15,6 +15,7 @@ export default function Navbar({ onMenuClick }: NavbarProps) {
     const toggleTheme = useThemeStore((state) => state.toggleTheme)
     const signOut = useAuthStore((state) => state.signOut)
     const user = useAuthStore((state) => state.user)
+    const streak = useAuthStore((state) => state.streak)
 
     const handleSignOut = async () => {
         await signOut()
@@ -50,7 +51,7 @@ export default function Navbar({ onMenuClick }: NavbarProps) {
                 <div className="flex items-center gap-1 rounded-lg bg-orange-100 dark:bg-orange-900/30 px-3 py-1.5">
                     <Flame className="h-4 w-4 text-orange-500" />
                     <span className="text-sm font-semibold text-orange-700 dark:text-orange-400">
-                        0
+                        {streak?.current_streak || 0}
                     </span>
                 </div>
 

@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom'
 import { motion, AnimatePresence } from 'framer-motion'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from '@/components/ui/card'
 import { useAuthStore } from '@/store/authStore'
+import { isDemoMode } from '@/lib/supabase'
 import { Award, Zap, Code, CheckCircle, Settings, LogOut, Edit2, X, Github, Twitter, ExternalLink } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -79,6 +80,23 @@ export default function Profile() {
                     </div>
                 </div>
                 <div className="flex gap-3">
+                    <Button
+                        variant="outline"
+                        onClick={async () => {
+                            if (window.confirm('Are you sure? This will permanently erase your progress.')) {
+                                if (isDemoMode) {
+                                    localStorage.removeItem(`js_prep_progress_demo-user`);
+                                    localStorage.removeItem(`js_prep_streak_demo-user`);
+                                    window.location.reload();
+                                }
+                                toast.success('Progress reset successfully');
+                            }
+                        }}
+                        className="gap-2 font-bold border-orange-500/20 text-orange-500 hover:bg-orange-500 hover:text-white transition-all"
+                    >
+                        <Zap className="h-4 w-4" />
+                        Reset Progress
+                    </Button>
                     <Button variant="outline" onClick={handleSignOut} className="gap-2 font-bold border-red-500/20 text-red-500 hover:bg-red-500 hover:text-white transition-all">
                         <LogOut className="h-4 w-4" />
                         Sign Out

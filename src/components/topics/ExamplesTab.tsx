@@ -13,7 +13,7 @@ interface ExamplesTabProps {
 }
 
 export default function ExamplesTab({ examples, topicId }: ExamplesTabProps) {
-    const { topicProgress, updateTopicProgress } = useAuthStore()
+    const { topicProgress, updateTopicProgress, updateStreak } = useAuthStore()
     const progress = topicProgress.find(p => p.topic_id === topicId)
     const isCompleted = progress?.examples_completed || false
 
@@ -23,6 +23,7 @@ export default function ExamplesTab({ examples, topicId }: ExamplesTabProps) {
 
     const handleComplete = async () => {
         await updateTopicProgress(topicId, { examples_completed: true })
+        await updateStreak()
     }
 
     return (

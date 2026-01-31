@@ -10,12 +10,13 @@ interface InterviewTabProps {
 }
 
 export default function InterviewTab({ questions, topicId }: InterviewTabProps) {
-    const { topicProgress, updateTopicProgress } = useAuthStore()
+    const { topicProgress, updateTopicProgress, updateStreak } = useAuthStore()
     const progress = topicProgress.find(p => p.topic_id === topicId)
     const isCompleted = progress?.interview_completed || false
 
     const handleComplete = async () => {
         await updateTopicProgress(topicId, { interview_completed: true })
+        await updateStreak()
     }
 
     return (

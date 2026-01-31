@@ -14,7 +14,9 @@ interface QuizTabProps {
 }
 
 export default function QuizTab({ questions, topicId }: QuizTabProps) {
-    const { user, updateTopicProgress, updateStreak } = useAuthStore()
+    const { user, topicProgress, updateTopicProgress, updateStreak } = useAuthStore()
+    const progress = topicProgress.find(p => p.topic_id === topicId)
+    const isCompleted = progress?.quiz_completed || false
     const [currentQuestion, setCurrentQuestion] = useState(0)
     const [selectedAnswers, setSelectedAnswers] = useState<Record<string, string>>({})
     const [showResults, setShowResults] = useState(false)
@@ -27,8 +29,14 @@ export default function QuizTab({ questions, topicId }: QuizTabProps) {
 
     const handleSubmit = async () => {
         if (!user) return
-        setSaving(true)
 
+        // If already completed and just reviewing, skip the DB save but show results
+        if (isCompleted && Object.keys(selectedAnswers).length === 0) {
+            setShowResults(true)
+            return
+        }
+
+        setSaving(true)
         let correctCount = 0
         questions.forEach((q) => {
             if (selectedAnswers[q.id] === q.correctAnswer) {
@@ -41,18 +49,13 @@ export default function QuizTab({ questions, topicId }: QuizTabProps) {
         const percentage = Math.round((correctCount / questions.length) * 100)
 
         try {
-            // Save attempt to DB
             await db.saveQuizAttempt(user.id, topicId, correctCount, questions.length, selectedAnswers)
-
-            // If pass (70%+), update progress
             if (percentage >= 70) {
                 await updateTopicProgress(topicId, { quiz_completed: true })
                 toast.success(`Great job! You passed with ${percentage}%`)
             } else {
                 toast.error(`You scored ${percentage}%. Try again to pass (need 70%)!`)
             }
-
-            // Update streak
             await updateStreak()
         } catch (error) {
             console.error('Failed to save results:', error)
@@ -92,7 +95,13 @@ export default function QuizTab({ questions, topicId }: QuizTabProps) {
                             </div>
                             <div className="flex gap-3 justify-center pt-4">
                                 <Button onClick={handleReset} variant="outline">Try Again</Button>
-                                <Button className="bg-primary text-primary-foreground hover:bg-primary/90" onClick={() => setShowResults(false)}>
+                                <Button
+                                    className="bg-primary text-primary-foreground hover:bg-primary/90"
+                                    onClick={() => {
+                                        // Scroll to review section
+                                        document.getElementById('quiz-review')?.scrollIntoView({ behavior: 'smooth' })
+                                    }}
+                                >
                                     Review All Answers
                                 </Button>
                             </div>
@@ -101,7 +110,7 @@ export default function QuizTab({ questions, topicId }: QuizTabProps) {
                 </Card>
 
                 {/* Review */}
-                <div className="space-y-4">
+                <div id="quiz-review" className="space-y-4 scroll-mt-6">
                     <h3 className="text-lg font-bold px-1">Detailed Review</h3>
                     {questions.map((question, index) => {
                         const userAnswer = selectedAnswers[question.id]
@@ -129,12 +138,10 @@ export default function QuizTab({ questions, topicId }: QuizTabProps) {
                                                 {userAnswer || 'Not answered'}
                                             </span>
                                         </div>
-                                        {!isCorrect && (
-                                            <div className="flex items-center gap-2">
-                                                <span className="font-bold text-muted-foreground w-20">Correct:</span>
-                                                <span className="text-green-600 font-bold">{question.correctAnswer}</span>
-                                            </div>
-                                        )}
+                                        <div className="flex items-center gap-2">
+                                            <span className="font-bold text-muted-foreground w-20 uppercase text-[10px]">Answer:</span>
+                                            <span className="text-green-600 font-bold">{question.correctAnswer}</span>
+                                        </div>
                                     </div>
                                     <div className="mt-2 bg-muted/50 p-3 rounded-md border border-border/50">
                                         <p className="text-xs italic text-muted-foreground">
@@ -157,9 +164,17 @@ export default function QuizTab({ questions, topicId }: QuizTabProps) {
         <div className="space-y-6">
             {/* Progress */}
             <div className="flex items-center justify-between bg-muted/30 p-2 px-4 rounded-full border border-border/50">
-                <span className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
-                    Question {currentQuestion + 1} of {questions.length}
-                </span>
+                <div className="flex items-center gap-3">
+                    <span className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
+                        Question {currentQuestion + 1} of {questions.length}
+                    </span>
+                    {isCompleted && (
+                        <div className="flex items-center gap-1 text-[10px] font-bold text-green-600 bg-green-500/10 px-2 py-0.5 rounded-full border border-green-500/20">
+                            <CheckCircle2 className="h-3 w-3" />
+                            Quiz Solved
+                        </div>
+                    )}
+                </div>
                 <Badge variant="secondary" className="text-[10px] uppercase">{question.type}</Badge>
             </div>
 
@@ -239,10 +254,15 @@ export default function QuizTab({ questions, topicId }: QuizTabProps) {
                 ) : (
                     <Button
                         onClick={handleSubmit}
-                        className="min-w-[120px] font-bold bg-primary hover:bg-primary/90"
-                        disabled={!selectedAnswers[question.id] || saving}
+                        className={`min-w-[120px] font-bold ${isCompleted ? 'bg-green-600 hover:bg-green-700 shadow-md' : 'bg-primary hover:bg-primary/90'}`}
+                        disabled={(!selectedAnswers[question.id] && !isCompleted) || saving}
                     >
-                        {saving ? 'Saving...' : 'Finish Quiz'}
+                        {saving ? 'Saving...' : (isCompleted ? (
+                            <div className="flex items-center gap-1.5">
+                                <CheckCircle2 className="h-4 w-4" />
+                                Review Results
+                            </div>
+                        ) : 'Finish Quiz')}
                     </Button>
                 )}
             </div>
